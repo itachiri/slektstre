@@ -6,5 +6,11 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
+  },
+  // ...
+  "vars": {
+    "GEMINI_MODEL": "gemini-hydrogen",
+    "GEMINI_THINKING_LEVEL": "low",
+    "GEMINI_TIMEOUT": "39000"
   }
 }
