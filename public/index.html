@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2027-01-02 19:05 CET" />
+  <meta name="app-version" content="2027-01-02 20:39 CET" />
   <title>Chirico Family Heritage</title>
   <!-- PWA Manifest & Mobile Web App Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#5C3D2E" />
+  <meta name="theme-color" content="#4f3526" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,30 +17,36 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* =========================================================================
-       1. WARM ARCHIVAL DESIGN TOKENS & RESET
+       1. SOFT COGNAC / TAUPE-MOCHA LEATHER & BURNISHED GOLD DESIGN TOKENS
        ========================================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
     :root {
-      --bg-paper: #faf8f4;
-      --surface: #ffffff;
-      --surface-subtle: #f3efe6;
-      --border: #d9d2c5;
-      --border-strong: #c2b8a5;
-      --ink: #26231f;
-      --muted: #5c564e;
-      --forest: #2d5a43;
-      --forest-hover: #214432;
-      --forest-soft: #eaf1ed;
-      --gold: #b8924a;
-      --gold-soft: #f7f1e3;
-      --danger: #8b3a3a;
+      color-scheme: dark;
+      --bg-paper: #6e503d;
+      --bg-parchment: #5e4333;
+      --surface: #7d5c47;
+      --surface-subtle: #8c6852;
+      --input-bg: #543a2b;
+      --header-bg: #4f3526;
+      --border: #c9a86a;
+      --border-strong: #dfc284;
+      --ink: #fbf3e4;
+      --muted: #e3d2b8;
+      --placeholder: #decbb0;
+      --gold: #d8b56c;
+      --gold-bright: #ebd090;
+      --gold-soft: #634930;
+      --forest: #356e52;
+      --forest-hover: #2a5941;
+      --forest-soft: #2e5441;
+      --danger: #f09595;
       --radius-sm: 6px;
-      --radius-md: 10px;
-      --shadow-sm: 0 1px 3px rgba(38, 35, 31, 0.08);
-      --shadow-md: 0 6px 18px rgba(38, 35, 31, 0.14);
+      --radius-md: 11px;
+      --shadow-sm: 0 2px 10px rgba(28, 18, 12, 0.28), inset 0 1px 0 rgba(251, 243, 228, 0.14);
+      --shadow-md: 0 10px 26px rgba(22, 14, 9, 0.42), 0 2px 8px rgba(22, 14, 9, 0.24);
       --font-serif: Georgia, "Times New Roman", serif;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -48,25 +54,104 @@
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100%;
       background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(132, 98, 76, 0.78), transparent 62%),
+        radial-gradient(ellipse at bottom right, rgba(84, 58, 43, 0.85), transparent 65%),
+        linear-gradient(180deg, #785844 0%, #6e503d 52%, #5e4333 100%);
+      background-attachment: fixed;
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.45;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Form Controls Contrast */
+    input, select, textarea, option {
+      color-scheme: dark;
+      background-color: var(--input-bg);
+      color: var(--ink);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--placeholder);
+      opacity: 0.9;
+    }
+
     /* =========================================================================
-       2. STICKY NAVIGATION BAR
+       2. DISTINCT COLOR-CODED EVENT ICONS & PILLS
+       ========================================================================= */
+    .ev-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.25;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .ev-pill svg, .ev-icon svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .ev-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    /* Birth — Emerald Green */
+    .ev-birt { background: #266047; color: #c7f7e0; border-color: rgba(110, 231, 183, 0.65); }
+    /* Death — Burgundy / Rose */
+    .ev-deat { background: #702e3a; color: #ffd9df; border-color: rgba(253, 164, 175, 0.65); }
+    /* Marriage — Burnished Gold */
+    .ev-marr { background: #735520; color: #fef0b5; border-color: rgba(252, 211, 77, 0.68); }
+    /* Residence — Slate Blue */
+    .ev-resi { background: #284c68; color: #cceeff; border-color: rgba(125, 211, 252, 0.65); }
+    /* Occupation — Warm Amber */
+    .ev-occu { background: #734224; color: #ffe2c2; border-color: rgba(253, 186, 116, 0.65); }
+    /* Adoption — Plum / Violet */
+    .ev-adop { background: #563263; color: #f0dfff; border-color: rgba(216, 180, 254, 0.65); }
+    /* Education — Teal */
+    .ev-educ { background: #1f5c5f; color: #c4faf0; border-color: rgba(94, 234, 212, 0.65); }
+    /* Emigration / Immigration — Steel Indigo */
+    .ev-emig, .ev-immi { background: #35416e; color: #dae2ff; border-color: rgba(165, 180, 252, 0.65); }
+    /* Burial — Warm Bronze / Taupe */
+    .ev-buri { background: #5e4b3c; color: #f0e1d4; border-color: rgba(196, 171, 150, 0.65); }
+    /* Christening / Baptism — Sky Blue */
+    .ev-chr, .ev-bapm { background: #265169; color: #e0f4ff; border-color: rgba(147, 218, 252, 0.65); }
+    /* Generic Event — Burnished Bronze */
+    .ev-even { background: #644d33; color: #faecd4; border-color: rgba(216, 181, 108, 0.68); }
+    /* Regional History — Sage / Olive Green */
+    .ev-regional { background: #465929; color: #e5fcb0; border-color: rgba(190, 242, 100, 0.62); }
+    /* Global History — Royal Indigo */
+    .ev-global { background: #383369; color: #e8ecff; border-color: rgba(180, 191, 252, 0.65); }
+
+    /* =========================================================================
+       3. STICKY NAVIGATION BAR
        ========================================================================= */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(250, 248, 244, 0.96);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      background: linear-gradient(180deg, #593c2b 0%, var(--header-bg) 100%);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 3px 16px rgba(20, 12, 8, 0.38);
     }
 
     .header-inner {
@@ -87,17 +172,27 @@
     }
 
     .brand-crest {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: var(--forest);
-      color: var(--bg-paper);
+      background: var(--input-bg);
+      border: 2px solid var(--gold);
+      color: var(--gold-bright);
       display: grid;
       place-items: center;
       font-family: var(--font-serif);
       font-weight: 700;
-      font-size: 16px;
+      font-size: 17px;
+      overflow: hidden;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-title {
@@ -112,13 +207,25 @@
     .brand-sub {
       font-size: 0.72rem;
       color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
     }
 
     .nav-tabs {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
@@ -132,8 +239,10 @@
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 0.82rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -144,14 +253,15 @@
     }
 
     .tab-btn:hover {
-      background: var(--surface-subtle);
-      border-color: var(--border);
+      background: rgba(216, 181, 108, 0.16);
+      border-color: rgba(201, 168, 106, 0.5);
     }
 
     .tab-btn.active {
       background: var(--forest);
       color: #ffffff;
-      border-color: var(--forest);
+      border-color: var(--gold);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
 
     .btn {
@@ -161,19 +271,22 @@
       gap: 6px;
       padding: 7px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #8c6852 0%, #70523f 100%);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 0.82rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 34px;
+      box-shadow: 0 1px 4px rgba(24, 15, 10, 0.26);
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover {
-      background: var(--surface-subtle);
+      background: linear-gradient(180deg, #9a745d 0%, #7e5d48 100%);
+      border-color: var(--gold-bright);
     }
 
     .btn:disabled {
@@ -182,25 +295,23 @@
     }
 
     .btn-primary {
-      background: var(--forest);
-      color: #ffffff;
-      border-color: var(--forest);
-    }
-
-    .btn-primary:hover {
-      background: var(--forest-hover);
-      border-color: var(--forest-hover);
-    }
-
-    .btn-gold {
-      background: var(--gold);
+      background: linear-gradient(180deg, #3f7e5f 0%, var(--forest) 100%);
       color: #ffffff;
       border-color: var(--gold);
     }
 
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #356e52 0%, var(--forest-hover) 100%);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #e0c178 0%, var(--gold) 100%);
+      color: #2b1a0e;
+      border-color: #f0daa4;
+    }
+
     .btn-gold:hover {
-      background: #9f7c3c;
-      border-color: #9f7c3c;
+      background: linear-gradient(180deg, #ecd08c 0%, #c9a459 100%);
     }
 
     .pwa-install-btn {
@@ -208,23 +319,20 @@
       align-items: center;
       gap: 4px;
       padding: 2px 8px;
-      margin-left: 6px;
       border-radius: 999px;
       border: 1px solid var(--gold);
       background: var(--gold-soft);
-      color: #7c5f27;
+      color: var(--gold-bright);
       font-family: var(--font-sans);
       font-size: 0.7rem;
       font-weight: 600;
       line-height: 1.4;
       cursor: pointer;
-      vertical-align: middle;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .pwa-install-btn:hover {
       background: var(--gold);
-      color: #ffffff;
+      color: #2b1a0e;
     }
 
     .pwa-install-btn[hidden] {
@@ -236,7 +344,7 @@
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: rgba(38, 35, 31, 0.45);
+      background: rgba(24, 15, 10, 0.62);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -263,7 +371,7 @@
       margin: 0 0 8px;
       font-family: var(--font-serif);
       font-size: 1.05rem;
-      color: var(--forest);
+      color: var(--gold-bright);
     }
 
     .pwa-modal p {
@@ -274,7 +382,7 @@
     }
 
     /* =========================================================================
-       3. STATUS BANNER & LOADING SPINNER
+       4. STATUS BANNER & LOADING SPINNER
        ========================================================================= */
     .status-banner-wrap {
       max-width: 1400px;
@@ -290,7 +398,7 @@
       gap: 10px 14px;
       padding: 9px 14px;
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-left: 4px solid var(--forest);
       background: var(--surface);
       color: var(--ink);
@@ -299,9 +407,9 @@
     }
 
     #gedcom-status-banner.is-warning {
-      background: var(--gold-soft);
+      background: #6b4e34;
       border-color: var(--gold);
-      border-left-color: var(--gold);
+      border-left-color: var(--gold-bright);
     }
 
     .status-msg {
@@ -314,32 +422,30 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--forest);
+      background: #7ee2b1;
       flex-shrink: 0;
     }
 
     #gedcom-status-banner.is-warning .status-dot {
-      background: var(--gold);
+      background: var(--gold-bright);
     }
 
     .init-spinner {
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 2px solid rgba(45, 90, 67, 0.22);
-      border-top-color: var(--forest);
+      border: 2px solid rgba(251, 243, 228, 0.28);
+      border-top-color: var(--gold-bright);
       animation: init-spin 0.75s linear infinite;
       flex-shrink: 0;
     }
 
     @keyframes init-spin {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
     /* =========================================================================
-       4. MAIN LAYOUT & SHARED COMPONENTS
+       5. MAIN LAYOUT & SHARED COMPONENTS
        ========================================================================= */
     .app-main {
       max-width: 1400px;
@@ -360,11 +466,12 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 12px;
       margin-bottom: 12px;
       padding: 10px 14px;
-      background: var(--surface);
+      background: linear-gradient(180deg, #86634d 0%, var(--surface) 100%);
       border: 1px solid var(--border);
+      border-bottom: 2px solid #a9894f;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-sm);
     }
@@ -387,8 +494,8 @@
     .text-input, .select-input {
       padding: 7px 10px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 0.84rem;
@@ -396,35 +503,38 @@
     }
 
     .text-input:focus, .select-input:focus {
-      border-color: var(--forest);
+      border-color: var(--gold-bright);
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      gap: 4px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.72rem;
-      font-weight: 600;
+      font-weight: 700;
       background: var(--forest-soft);
-      color: var(--forest);
+      color: #c7f7e0;
+      border: 1px solid rgba(110, 231, 183, 0.45);
       white-space: nowrap;
     }
 
     .badge-gold {
       background: var(--gold-soft);
-      color: #7c5f27;
+      color: var(--gold-bright);
+      border-color: rgba(216, 181, 108, 0.65);
     }
 
     /* =========================================================================
-       5. COMPACT, INFINITE-GENERATION PEDIGREE TREE
+       6. COMPACT, INFINITE-GENERATION PEDIGREE TREE
        ========================================================================= */
     .tree-viewport {
       position: relative;
       width: 100%;
-      height: 620px;
+      height: 600px;
       overflow: hidden;
-      background: var(--bg-paper);
+      background: var(--bg-parchment);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       cursor: grab;
@@ -455,24 +565,23 @@
     }
 
     .tree-controls button {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--border-strong);
-      background: rgba(250, 248, 244, 0.94);
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: rgba(79, 53, 38, 0.94);
       color: var(--ink);
       border-radius: var(--radius-sm);
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .tree-controls button:hover {
       background: var(--forest);
-      color: #faf8f4;
-      border-color: var(--forest);
+      border-color: var(--gold);
+      color: #ffffff;
     }
 
     .ped-node {
@@ -490,37 +599,37 @@
     }
 
     .tree-card {
-      width: 158px;
-      padding: 6px 9px;
+      width: 162px;
+      padding: 7px 10px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      border-left: 3px solid var(--forest);
+      border: 1px solid var(--border);
+      border-left: 4px solid #4ca179;
       background: var(--surface);
       font-size: 11px;
       line-height: 1.25;
       cursor: pointer;
       position: relative;
       z-index: 2;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
     .tree-card:hover {
-      border-color: var(--forest);
-      box-shadow: 0 2px 6px rgba(45, 90, 67, 0.18);
+      border-color: var(--gold-bright);
+      background: var(--surface-subtle);
     }
 
     .tree-card.female {
-      border-left-color: var(--gold);
+      border-left-color: var(--gold-bright);
     }
 
     .tree-card.root {
       background: var(--forest-soft);
-      border-color: var(--forest);
+      border-color: var(--gold);
     }
 
     .tree-card .name {
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
@@ -530,7 +639,7 @@
     .tree-card .meta {
       font-size: 10px;
       color: var(--muted);
-      margin-top: 1px;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -541,12 +650,12 @@
       right: -11px;
       top: 50%;
       transform: translateY(-50%);
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
-      border: 1.5px solid var(--bg-paper);
+      border: 1.5px solid var(--ink);
       background: var(--forest);
-      color: var(--bg-paper);
+      color: #ffffff;
       font-size: 14px;
       font-weight: 700;
       line-height: 1;
@@ -555,8 +664,7 @@
       cursor: pointer;
       z-index: 4;
       padding: 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-      transition: transform 0.12s ease, background 0.12s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
 
     .ped-expand-btn:hover {
@@ -565,7 +673,8 @@
     }
 
     .ped-expand-btn.is-expanded {
-      background: var(--muted);
+      background: var(--header-bg);
+      border-color: var(--gold);
     }
 
     .ped-parents {
@@ -615,14 +724,14 @@
     .ped-branch.is-foster::before {
       height: 0;
       background: transparent;
-      border-top: 1.5px dashed var(--gold);
+      border-top: 1.5px dashed var(--gold-bright);
     }
 
     .ped-branch.is-adopted::after,
     .ped-branch.is-foster::after {
       width: 0;
       background: transparent;
-      border-left: 1.5px dashed var(--gold);
+      border-left: 1.5px dashed var(--gold-bright);
     }
 
     .ped-branch:first-child:not(:last-child)::after {
@@ -647,18 +756,17 @@
       font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
-      background: var(--gold-soft);
-      color: #7c5f27;
-      border: 1px solid rgba(184, 146, 74, 0.5);
+      background: #563263;
+      color: #f0dfff;
+      border: 1px solid rgba(216, 180, 254, 0.55);
     }
 
     .ped-mode-group {
       display: inline-flex;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
-      background: var(--bg-paper);
+      background: var(--input-bg);
     }
 
     .ped-mode-btn {
@@ -668,17 +776,12 @@
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 0.78rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease;
     }
 
     .ped-mode-btn + .ped-mode-btn {
-      border-left: 1px solid var(--border-strong);
-    }
-
-    .ped-mode-btn:hover {
-      background: var(--forest-soft);
+      border-left: 1px solid rgba(201, 168, 106, 0.45);
     }
 
     .ped-mode-btn.active {
@@ -687,7 +790,7 @@
     }
 
     /* =========================================================================
-       6. FAN CHART VIEW
+       7. FAN CHART VIEW
        ========================================================================= */
     .fan-scroll-wrap {
       width: 100%;
@@ -698,14 +801,14 @@
 
     #fan-svg {
       width: 100%;
-      min-width: 620px;
+      min-width: 600px;
       max-width: 920px;
       height: auto;
       display: inline-block;
     }
 
     .fan-wedge {
-      stroke: var(--bg-paper);
+      stroke: #4f3526;
       stroke-width: 1.5;
       cursor: pointer;
       transition: opacity 0.15s ease;
@@ -716,7 +819,7 @@
     }
 
     /* =========================================================================
-       7. MAP VIEW (Leaflet + Dual-Handle Year Slider + Zoom-Responsive Dots)
+       8. MAP VIEW
        ========================================================================= */
     .map-filters-card {
       background: var(--surface);
@@ -748,35 +851,49 @@
     }
 
     .filter-chip {
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 0.76rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .filter-chip svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
     }
 
     .filter-chip:hover {
-      border-color: var(--forest);
-      background: var(--forest-soft);
+      background: var(--surface-subtle);
     }
 
     .filter-chip.active {
       background: var(--forest);
       color: #ffffff;
-      border-color: var(--forest);
-    }
-
-    .filter-chip.gold-active.active {
-      background: var(--gold);
-      color: #ffffff;
       border-color: var(--gold);
     }
+
+    .filter-chip[data-event-type="BIRT"] { border-color: rgba(110, 231, 183, 0.55); }
+    .filter-chip[data-event-type="BIRT"].active { background: #266047; color: #c7f7e0; border-color: rgba(110, 231, 183, 0.85); }
+    .filter-chip[data-event-type="DEAT"] { border-color: rgba(253, 164, 175, 0.55); }
+    .filter-chip[data-event-type="DEAT"].active { background: #702e3a; color: #ffd9df; border-color: rgba(253, 164, 175, 0.85); }
+    .filter-chip[data-event-type="RESI"] { border-color: rgba(125, 211, 252, 0.55); }
+    .filter-chip[data-event-type="RESI"].active { background: #284c68; color: #cceeff; border-color: rgba(125, 211, 252, 0.85); }
+    .filter-chip[data-event-type="OCCU"] { border-color: rgba(253, 186, 116, 0.55); }
+    .filter-chip[data-event-type="OCCU"].active { background: #734224; color: #ffe2c2; border-color: rgba(253, 186, 116, 0.85); }
+    .filter-chip[data-event-type="MARR"] { border-color: rgba(252, 211, 77, 0.55); }
+    .filter-chip[data-event-type="MARR"].active { background: #735520; color: #fef0b5; border-color: rgba(252, 211, 77, 0.85); }
+    .filter-chip.gold-active.active { background: var(--gold); color: #2b1a0e; border-color: var(--gold-bright); }
 
     .year-slider-wrap {
       display: flex;
@@ -796,7 +913,7 @@
 
     .year-slider-display {
       font-weight: 700;
-      color: var(--forest);
+      color: var(--gold-bright);
       font-size: 0.8rem;
     }
 
@@ -813,7 +930,7 @@
       right: 0;
       height: 5px;
       border-radius: 999px;
-      background: var(--border);
+      background: var(--input-bg);
       z-index: 1;
     }
 
@@ -845,8 +962,8 @@
       height: 18px;
       border-radius: 50%;
       background: var(--forest);
-      border: 2px solid var(--bg-paper);
-      box-shadow: 0 1px 4px rgba(38, 35, 31, 0.3);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       cursor: pointer;
     }
 
@@ -856,8 +973,8 @@
       height: 18px;
       border-radius: 50%;
       background: var(--forest);
-      border: 2px solid var(--bg-paper);
-      box-shadow: 0 1px 4px rgba(38, 35, 31, 0.3);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       cursor: pointer;
     }
 
@@ -871,11 +988,11 @@
     .map-canvas-wrap {
       position: relative;
       width: 100%;
-      height: 460px;
+      height: 450px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       overflow: hidden;
-      background: var(--surface-subtle);
+      background: var(--bg-parchment);
       box-shadow: var(--shadow-sm);
     }
 
@@ -893,7 +1010,6 @@
       text-align: center;
       padding: 24px;
       color: var(--muted);
-      font-size: 0.9rem;
     }
 
     .archival-marker-wrap {
@@ -907,32 +1023,23 @@
       justify-content: center;
       border-radius: 50%;
       background: var(--forest);
-      color: var(--bg-paper);
-      border: 2px solid var(--bg-paper);
+      color: #ffffff;
+      border: 2px solid var(--gold-bright);
       font-family: var(--font-sans);
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(38, 35, 31, 0.32);
-      transition: transform 0.14s ease, background 0.14s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }
 
-    .archival-marker-circle:hover {
-      background: var(--forest-hover);
-      transform: scale(1.1);
-    }
-
-    .leaflet-popup-content-wrapper {
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
       background: var(--surface);
       color: var(--ink);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
     }
 
     .leaflet-popup-content {
       margin: 10px 12px;
       font-family: var(--font-sans);
       font-size: 0.8rem;
-      line-height: 1.35;
       max-width: 270px;
     }
 
@@ -941,8 +1048,8 @@
       font-size: 0.92rem;
       font-weight: 700;
       margin: 0 0 6px;
-      color: var(--forest);
-      border-bottom: 1px solid var(--border);
+      color: var(--gold-bright);
+      border-bottom: 1px solid rgba(201, 168, 106, 0.45);
       padding-bottom: 4px;
     }
 
@@ -951,29 +1058,27 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .map-popup-item {
       display: flex;
       flex-direction: column;
-      gap: 1px;
-      padding: 4px 6px;
-      border-radius: 4px;
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
+      gap: 3px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: var(--input-bg);
+      border: 1px solid rgba(201, 168, 106, 0.35);
     }
 
     .map-popup-link {
       background: none;
       border: none;
       padding: 0;
-      margin: 0;
       text-align: left;
-      font-family: var(--font-sans);
       font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--forest);
+      font-weight: 700;
+      color: var(--gold-bright);
       cursor: pointer;
       text-decoration: underline;
     }
@@ -1009,33 +1114,39 @@
     }
 
     .place-card h4 {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-family: var(--font-serif);
       font-size: 0.95rem;
       color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .place-event-btn {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
       width: 100%;
       text-align: left;
-      padding: 4px 6px;
-      margin-top: 4px;
-      border-radius: 4px;
-      border: 1px solid transparent;
-      background: var(--bg-paper);
+      padding: 6px 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid rgba(201, 168, 106, 0.35);
+      background: var(--input-bg);
       color: var(--ink);
       font-size: 0.78rem;
       cursor: pointer;
     }
 
     .place-event-btn:hover {
-      border-color: var(--forest);
-      background: var(--forest-soft);
+      border-color: var(--gold-bright);
+      background: var(--bg-parchment);
     }
 
     /* =========================================================================
-       8. PEOPLE INDEX VIEW
+       9. PEOPLE INDEX VIEW
        ========================================================================= */
     .table-wrap {
       overflow-x: auto;
@@ -1054,17 +1165,18 @@
 
     .data-table th, .data-table td {
       padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(201, 168, 106, 0.32);
       text-align: left;
+      color: var(--ink);
     }
 
     .data-table th {
-      background: var(--surface-subtle);
+      background: var(--header-bg);
       font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--muted);
+      color: var(--gold-bright);
     }
 
     .data-table tbody tr {
@@ -1073,15 +1185,119 @@
     }
 
     .data-table tbody tr:hover {
-      background: var(--bg-paper);
+      background: var(--surface-subtle);
     }
 
     /* =========================================================================
-       9. DETAILS / PROFILE & GEMINI PROXY RESEARCH
+       10. SCROLLABLE TIMELINE VIEW (Family + Regional + Global History)
+       ========================================================================= */
+    .tl-scroll-wrap {
+      max-height: 640px;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      background: var(--bg-parchment);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tl-stream {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 24px;
+    }
+
+    .tl-stream::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gold);
+      opacity: 0.7;
+    }
+
+    .tl-year-marker {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      align-self: flex-start;
+      margin-left: -24px;
+      margin-top: 8px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: var(--header-bg);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      font-family: var(--font-serif);
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .tl-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid rgba(201, 168, 106, 0.55);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 0.84rem;
+    }
+
+    .tl-card::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-parchment);
+    }
+
+    .tl-card.is-regional {
+      border-left-color: #a3e635;
+      background: #5b573b;
+    }
+    .tl-card.is-regional::before { background: #a3e635; }
+
+    .tl-card.is-global {
+      border-left-color: #a5b4fc;
+      background: #47415c;
+    }
+    .tl-card.is-global::before { background: #a5b4fc; }
+
+    .tl-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      margin-bottom: 3px;
+    }
+
+    .tl-person-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* =========================================================================
+       11. DETAILS / PROFILE, 5 LONGEST STRANDS & GEMINI RESEARCH
        ========================================================================= */
     .profile-hero {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
       border-radius: var(--radius-md);
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
@@ -1094,9 +1310,10 @@
     }
 
     .profile-hero h2 {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-family: var(--font-serif);
-      font-size: 1.5rem;
+      font-size: 1.55rem;
+      color: var(--ink);
     }
 
     .profile-grid {
@@ -1115,8 +1332,8 @@
       margin: 0 0 12px;
       font-family: var(--font-serif);
       font-size: 1.05rem;
-      color: var(--forest);
-      border-bottom: 1px solid var(--border);
+      color: var(--gold-bright);
+      border-bottom: 1px solid rgba(201, 168, 106, 0.45);
       padding-bottom: 6px;
       display: flex;
       flex-wrap: wrap;
@@ -1148,8 +1365,8 @@
     .timeline-item {
       position: relative;
       padding: 9px 12px;
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
+      background: var(--input-bg);
+      border: 1px solid rgba(201, 168, 106, 0.42);
       border-left: 3px solid var(--gold);
       border-radius: var(--radius-sm);
       font-size: 0.83rem;
@@ -1164,17 +1381,13 @@
       height: 10px;
       border-radius: 50%;
       background: var(--forest);
-      border: 2px solid var(--bg-paper);
+      border: 2px solid var(--surface);
       box-shadow: 0 0 0 1px var(--gold);
     }
 
     .timeline-item.is-adoption {
-      border-left: 3px solid var(--gold);
-      background: var(--gold-soft);
-    }
-
-    .timeline-item.is-adoption::before {
-      background: var(--gold);
+      border-left-color: #d8b4fe;
+      background: #4f3159;
     }
 
     .timeline-head {
@@ -1182,7 +1395,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px 8px;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .timeline-year {
@@ -1190,10 +1403,10 @@
       padding: 1px 7px;
       border-radius: 999px;
       background: var(--gold-soft);
-      color: #7c5f27;
+      color: var(--gold-bright);
+      border: 1px solid rgba(216, 181, 108, 0.55);
       font-size: 0.72rem;
       font-weight: 700;
-      white-space: nowrap;
     }
 
     .timeline-meta {
@@ -1204,7 +1417,7 @@
     .timeline-note {
       margin-top: 6px;
       padding: 6px 8px;
-      background: var(--surface);
+      background: rgba(79, 53, 38, 0.55);
       border-left: 2px solid var(--gold);
       border-radius: 4px;
       font-size: 0.79rem;
@@ -1220,8 +1433,8 @@
 
     .note-card {
       padding: 11px 13px;
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
+      background: var(--input-bg);
+      border: 1px solid rgba(201, 168, 106, 0.42);
       border-left: 3px solid var(--forest);
       border-radius: var(--radius-sm);
       font-size: 0.84rem;
@@ -1235,7 +1448,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--muted);
+      color: var(--gold-bright);
       margin-bottom: 4px;
     }
 
@@ -1247,24 +1460,93 @@
     }
 
     .family-chip {
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
       color: var(--ink);
       font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .family-chip:hover {
-      border-color: var(--forest);
+      border-color: var(--gold-bright);
       background: var(--forest-soft);
+    }
+
+    /* 5 Longest Strands */
+    .strands-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .strand-row {
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid rgba(201, 168, 106, 0.45);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-sm);
+    }
+
+    .strand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .strand-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .strand-step-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(201, 168, 106, 0.5);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .strand-step-btn:hover {
+      border-color: var(--gold-bright);
+      background: var(--forest-soft);
+    }
+
+    .strand-step-name {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .strand-step-meta {
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+
+    .strand-arrow {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.85rem;
     }
 
     .gemini-panel {
       margin: 0 0 16px;
       background: var(--surface);
-      border: 1px solid rgba(184, 146, 74, 0.65);
+      border: 1px solid var(--gold);
       border-radius: var(--radius-md);
       padding: 16px;
       box-shadow: var(--shadow-sm);
@@ -1279,119 +1561,19 @@
 
     .compare-table th, .compare-table td {
       padding: 8px 10px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(201, 168, 106, 0.4);
       text-align: left;
     }
 
     .compare-table th {
-      background: var(--surface-subtle);
-      color: var(--muted);
+      background: var(--header-bg);
+      color: var(--gold-bright);
       font-size: 0.72rem;
       text-transform: uppercase;
     }
 
     .compare-diff {
-      background: var(--gold-soft);
-    }
-
-    /* 5 Longest Ancestral Strands */
-    .strands-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .strand-card {
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--gold);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-    }
-
-    .strand-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .strand-header strong {
-      color: var(--forest);
-      font-family: var(--font-serif);
-      font-size: 0.92rem;
-    }
-
-    .strand-chain {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .strand-step {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-    }
-
-    .strand-step-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      cursor: pointer;
-      max-width: 260px;
-      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .strand-step-btn:hover {
-      border-color: var(--forest);
-      background: var(--forest-soft);
-      box-shadow: 0 1px 4px rgba(45, 90, 67, 0.14);
-    }
-
-    .strand-step-btn.is-start {
-      background: var(--forest-soft);
-      border-color: var(--forest);
-    }
-
-    .strand-step-name {
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-
-    .strand-step-meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      line-height: 1.25;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 238px;
-    }
-
-    .strand-arrow {
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 0.9rem;
-      user-select: none;
+      background: rgba(216, 181, 108, 0.22);
     }
   </style>
 </head>
@@ -1399,14 +1581,21 @@
   <!-- Hidden GEDCOM File Input (no accept filter so .ged files are never greyed out) -->
   <input id="ged-file-input" type="file" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
 
-  <!-- Sticky Navigation Bar -->
+  <!-- Sticky Navigation Bar (NO Import .ged button here; it lives in the status banner below) -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-crest" aria-hidden="true">C</div>
+        <div class="brand-crest" aria-hidden="true">
+          <img src="icon-512.png" alt="Chirico Crest" onerror="this.remove();this.parentElement.textContent='C';" />
+        </div>
         <div>
           <h1 class="brand-title">Chirico Family Heritage</h1>
-          <div class="brand-sub"><span id="brand-sub">Archival Genealogy Explorer</span> · <span id="app-version" style="font-size: 0.72rem; opacity: 0.65;">v2027.01.02-1905</span><button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>Install App</button></div>
+          <div class="brand-sub">
+            <span id="brand-sub">Archival Genealogy Explorer</span>
+            <span>·</span>
+            <span id="app-version" style="font-size:0.72rem;opacity:0.9;">v2027.01.02-2039</span>
+            <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>Install App</button>
+          </div>
         </div>
       </div>
 
@@ -1426,6 +1615,10 @@
         <button type="button" class="tab-btn" data-view="index">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
           People Index
+        </button>
+        <button type="button" class="tab-btn" data-view="timeline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          Timeline
         </button>
         <button type="button" class="tab-btn" data-view="details">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
@@ -1462,7 +1655,7 @@
             <button type="button" class="ped-mode-btn" data-ped-mode="adopted">Adoptive</button>
           </div>
         </div>
-        <span style="font-size:0.78rem;color:var(--muted);">Click green <strong>+</strong> to expand next level · Dashed line = Adoptive · Drag/swipe to pan · Scroll/pinch to zoom</span>
+        <span style="font-size:0.78rem;color:var(--muted);">Click green <strong>+</strong> to expand · Dashed line = Adoptive · Drag/swipe to pan · Scroll to zoom</span>
       </div>
 
       <div id="tree-viewport" class="tree-viewport">
@@ -1479,7 +1672,7 @@
     <section id="view-fan" class="view-panel" aria-label="Fan Chart">
       <div class="toolbar">
         <div class="toolbar-group">
-          <label for="fan-depth" style="font-size:0.78rem;font-weight:600;color:var(--muted);">Generations</label>
+          <label for="fan-depth" style="font-size:0.78rem;font-weight:700;color:var(--muted);">Generations</label>
           <select id="fan-depth" class="select-input">
             <option value="3">3 Generations</option>
             <option value="4" selected>4 Generations</option>
@@ -1492,8 +1685,6 @@
           <button id="fan-center-root" type="button" class="btn">Center on Root</button>
         </div>
         <span style="font-size:0.78rem;color:var(--muted);">Click any wedge to inspect profile · Only populated ancestors are rendered</span>
-      </div>
-        <span style="font-size:0.78rem;color:var(--muted);">Click any wedge to inspect profile</span>
       </div>
       <div class="card">
         <div class="fan-scroll-wrap">
@@ -1508,11 +1699,11 @@
         <div class="map-filter-row" id="map-event-filters" role="group" aria-label="Filter by event type">
           <span class="map-filter-label">Event Type:</span>
           <button type="button" class="filter-chip active" data-event-type="ALL">All Events</button>
-          <button type="button" class="filter-chip" data-event-type="BIRT">Birth</button>
-          <button type="button" class="filter-chip" data-event-type="DEAT">Death</button>
-          <button type="button" class="filter-chip" data-event-type="RESI">Residence</button>
-          <button type="button" class="filter-chip" data-event-type="OCCU">Occupation</button>
-          <button type="button" class="filter-chip" data-event-type="MARR">Marriage</button>
+          <button type="button" class="filter-chip" data-event-type="BIRT"><span data-icon="BIRT"></span>Birth</button>
+          <button type="button" class="filter-chip" data-event-type="DEAT"><span data-icon="DEAT"></span>Death</button>
+          <button type="button" class="filter-chip" data-event-type="RESI"><span data-icon="RESI"></span>Residence</button>
+          <button type="button" class="filter-chip" data-event-type="OCCU"><span data-icon="OCCU"></span>Occupation</button>
+          <button type="button" class="filter-chip" data-event-type="MARR"><span data-icon="MARR"></span>Marriage</button>
         </div>
 
         <div class="map-filter-row">
@@ -1575,7 +1766,35 @@
       </div>
     </section>
 
-    <!-- 5. DETAILS VIEW -->
+    <!-- 5. TIMELINE VIEW -->
+    <section id="view-timeline" class="view-panel" aria-label="Timeline">
+      <div class="toolbar">
+        <div class="toolbar-group" id="tl-scope-chips">
+          <button type="button" class="filter-chip active" data-tl-scope="family">Family Events</button>
+          <button type="button" class="filter-chip active" data-tl-scope="regional">Regional History</button>
+          <button type="button" class="filter-chip active" data-tl-scope="global">Global History</button>
+        </div>
+        <div class="toolbar-group">
+          <label for="tl-region-filter" style="font-size:0.76rem;font-weight:700;color:var(--muted);">Area:</label>
+          <select id="tl-region-filter" class="select-input">
+            <option value="ALL">All Areas</option>
+            <option value="Italy">Italy</option>
+            <option value="Norway">Norway</option>
+            <option value="Colombia">Colombia</option>
+            <option value="Netherlands">Netherlands</option>
+          </select>
+          <button type="button" class="btn tl-era-btn" data-era="all">All</button>
+          <button type="button" class="btn tl-era-btn" data-era="1800">1800s</button>
+          <button type="button" class="btn tl-era-btn" data-era="1900">1900–49</button>
+          <button type="button" class="btn tl-era-btn" data-era="1950">1950–Now</button>
+        </div>
+      </div>
+      <div id="tl-scroll-wrap" class="tl-scroll-wrap">
+        <div id="tl-stream" class="tl-stream"></div>
+      </div>
+    </section>
+
+    <!-- 6. DETAILS VIEW -->
     <section id="view-details" class="view-panel" aria-label="Details">
       <div id="details-container"></div>
     </section>
@@ -1587,7 +1806,7 @@
     /*************************************************************************
      * 1. CONSTANTS, PROXY CONFIG & BUILT-IN 4-GENERATION SAMPLE DATA
      *************************************************************************/
-    const APP_VERSION = 'v2027.01.02-1905';
+    const APP_VERSION = 'v2027.01.02-2039';
     const proxyConfig = {
       model: null,
       fallbackModel: 'gemini-3.5-flash-lite',
@@ -1712,7 +1931,7 @@
     ].join('\n');
 
     /*************************************************************************
-     * 2. APPLICATION STATE & HELPERS
+     * 2. APPLICATION STATE, ICONS & HELPERS
      *************************************************************************/
     let peopleMap = new Map();
     let rootId = '@I1@';
@@ -1735,6 +1954,10 @@
     const mapSelectedEventTypes = new Set(['ALL']);
     let mapEvents = [];
 
+    // Timeline View state
+    const tlEnabledScopes = new Set(['family', 'regional', 'global']);
+    let tlRegionFilter = 'ALL';
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1755,6 +1978,66 @@
       if (b) return `b. ${b}`;
       if (d) return `d. ${d}`;
       return 'Years unknown';
+    }
+
+    function getEventColorClass(type) {
+      const t = String(type || '').toUpperCase();
+      switch (t) {
+        case 'BIRT': return 'ev-birt';
+        case 'DEAT': return 'ev-deat';
+        case 'MARR': return 'ev-marr';
+        case 'RESI': return 'ev-resi';
+        case 'OCCU': return 'ev-occu';
+        case 'ADOP': return 'ev-adop';
+        case 'EDUC': return 'ev-educ';
+        case 'EMIG': return 'ev-emig';
+        case 'IMMI': return 'ev-immi';
+        case 'BURI': return 'ev-buri';
+        case 'CHR':  return 'ev-chr';
+        case 'BAPM': return 'ev-bapm';
+        case 'REGIONAL': return 'ev-regional';
+        case 'GLOBAL': return 'ev-global';
+        default: return 'ev-even';
+      }
+    }
+
+    function getEventIconSvg(type) {
+      const t = String(type || '').toUpperCase();
+      switch (t) {
+        case 'BIRT':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-8"/><path d="M12 14C12 9 7 6 3 6c0 4 3 8 9 8z"/><path d="M12 14c0-5 5-8 9-8 0 4-3 8-9 8z"/></svg>`;
+        case 'DEAT':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 9h10"/></svg>`;
+        case 'MARR':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>`;
+        case 'RESI':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>`;
+        case 'OCCU':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+        case 'ADOP':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
+        case 'EDUC':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
+        case 'EMIG':
+        case 'IMMI':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>`;
+        case 'BURI':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V9a6 6 0 0 1 12 0v12"/><path d="M4 21h16"/></svg>`;
+        case 'REGIONAL':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>`;
+        case 'GLOBAL':
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg>`;
+        default:
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>`;
+      }
+    }
+
+    function renderEventIconBadge(type) {
+      return `<span class="ev-icon ${getEventColorClass(type)}" aria-hidden="true">${getEventIconSvg(type)}</span>`;
+    }
+
+    function renderEventPill(type, label) {
+      return `<span class="ev-pill ${getEventColorClass(type)}">${getEventIconSvg(type)}<span>${escapeHtml(label)}</span></span>`;
     }
 
     /*************************************************************************
@@ -1829,19 +2112,9 @@
       ]);
 
       const EVENT_LABELS = {
-        BIRT: 'Birth',
-        CHR: 'Christening',
-        BAPM: 'Baptism',
-        DEAT: 'Death',
-        BURI: 'Burial',
-        RESI: 'Residence',
-        OCCU: 'Occupation',
-        EDUC: 'Education',
-        EMIG: 'Emigration',
-        IMMI: 'Immigration',
-        ADOP: 'Adoption',
-        MARR: 'Marriage',
-        EVEN: 'Event'
+        BIRT: 'Birth', CHR: 'Christening', BAPM: 'Baptism', DEAT: 'Death',
+        BURI: 'Burial', RESI: 'Residence', OCCU: 'Occupation', EDUC: 'Education',
+        EMIG: 'Emigration', IMMI: 'Immigration', ADOP: 'Adoption', MARR: 'Marriage', EVEN: 'Event'
       };
 
       if (rawIndividuals.size === 0) {
@@ -1855,20 +2128,12 @@
           birthDate: '', birthPlace: '',
           deathDate: '', deathPlace: '',
           occupation: '', occupationDate: '', occupationPlace: '',
-          residences: [],
-          marriages: [],
-          events: [],
-          notes: [],
+          residences: [], marriages: [], events: [], notes: [],
           famc: [], famcLinks: [], parentLinks: [], fams: [],
-          fatherId: '', motherId: '',
-          spouseIds: [], childIds: []
+          fatherId: '', motherId: '', spouseIds: [], childIds: []
         };
 
-        let activeTag = null;
-        let activeEvent = null;
-        let activeFamcLink = null;
-        let activeNoteTarget = null;
-        let currentResi = null;
+        let activeTag = null, activeEvent = null, activeFamcLink = null, activeNoteTarget = null, currentResi = null;
 
         for (const l of rec.lines) {
           const m = l.match(/^([1-4])\s+([A-Za-z0-9_]+)(?:\s?(.*))?$/);
@@ -1879,11 +2144,7 @@
 
           if (level === 1) {
             activeTag = tag;
-            activeEvent = null;
-            activeFamcLink = null;
-            activeNoteTarget = null;
-            currentResi = null;
-
+            activeEvent = null; activeFamcLink = null; activeNoteTarget = null; currentResi = null;
             if (tag === 'NAME') person.name = val.replace(/\//g, '').trim() || 'Unknown';
             else if (tag === 'SEX') person.sex = val.toUpperCase();
             else if (tag === 'FAMC') {
@@ -1896,13 +2157,8 @@
               person.notes.push(resolveNoteRef(val));
             } else if (TIMELINE_EVENT_TAGS.has(tag)) {
               activeEvent = {
-                type: tag,
-                label: EVENT_LABELS[tag] || tag,
-                date: '',
-                place: '',
-                famId: '',
-                description: tag === 'OCCU' || tag === 'EVEN' ? val : '',
-                note: ''
+                type: tag, label: EVENT_LABELS[tag] || tag, date: '', place: '',
+                famId: '', description: tag === 'OCCU' || tag === 'EVEN' ? val : '', note: ''
               };
               person.events.push(activeEvent);
               if (tag === 'OCCU' && val) person.occupation = val;
@@ -1914,14 +2170,10 @@
           } else if (level === 2) {
             if (activeTag === 'FAMC' && activeFamcLink && tag === 'PEDI') {
               const pVal = val.toLowerCase();
-              if (['birth', 'adopted', 'foster', 'sealing'].includes(pVal)) {
-                activeFamcLink.pedi = pVal;
-              }
+              if (['birth', 'adopted', 'foster', 'sealing'].includes(pVal)) activeFamcLink.pedi = pVal;
             } else if (activeTag === 'NOTE' && activeNoteTarget === 'person' && (tag === 'CONT' || tag === 'CONC')) {
               const lastIdx = person.notes.length - 1;
-              if (lastIdx >= 0) {
-                person.notes[lastIdx] += (tag === 'CONT' ? '\n' : '') + val;
-              }
+              if (lastIdx >= 0) person.notes[lastIdx] += (tag === 'CONT' ? '\n' : '') + val;
             } else if (activeEvent) {
               if (tag === 'DATE') activeEvent.date = val;
               else if (tag === 'PLAC') activeEvent.place = val;
@@ -1932,7 +2184,6 @@
                 activeNoteTarget = 'event';
               }
             }
-
             if (activeTag === 'BIRT') {
               if (tag === 'DATE') person.birthDate = val;
               if (tag === 'PLAC') person.birthPlace = val;
@@ -1954,13 +2205,9 @@
       }
 
       for (const [, fam] of rawFamilies.entries()) {
-        let husb = '', wife = '';
-        let marrDate = '', marrPlace = '', marrNote = '';
-        let inMarr = false;
-        let inFamNote = false;
-        let inMarrNote = false;
-        const famNotes = [];
-        const children = [];
+        let husb = '', wife = '', marrDate = '', marrPlace = '', marrNote = '';
+        let inMarr = false, inFamNote = false, inMarrNote = false;
+        const famNotes = [], children = [];
 
         for (const l of fam.lines) {
           const m = l.match(/^([1-4])\s+([A-Za-z0-9_]+)(?:\s?(.*))?$/);
@@ -1970,9 +2217,7 @@
           const val = (m[3] || '').trim();
 
           if (level === 1) {
-            inMarr = (tag === 'MARR');
-            inFamNote = (tag === 'NOTE');
-            inMarrNote = false;
+            inMarr = (tag === 'MARR'); inFamNote = (tag === 'NOTE'); inMarrNote = false;
             if (tag === 'HUSB') husb = val;
             else if (tag === 'WIFE') wife = val;
             else if (tag === 'CHIL') children.push(val);
@@ -1983,10 +2228,7 @@
             } else if (inMarr) {
               if (tag === 'DATE') marrDate = val;
               else if (tag === 'PLAC') marrPlace = val;
-              else if (tag === 'NOTE') {
-                marrNote = resolveNoteRef(val);
-                inMarrNote = true;
-              }
+              else if (tag === 'NOTE') { marrNote = resolveNoteRef(val); inMarrNote = true; }
             }
           } else if (level === 3 && inMarrNote && (tag === 'CONT' || tag === 'CONC')) {
             marrNote += (tag === 'CONT' ? '\n' : '') + val;
@@ -2002,17 +2244,11 @@
         if (marrDate || marrPlace || marrNote) {
           if (hP) {
             hP.marriages.push({ date: marrDate, place: marrPlace, spouseName: wP ? wP.name : '', note: marrNote });
-            hP.events.push({
-              type: 'MARR', label: 'Marriage', date: marrDate, place: marrPlace,
-              description: wP ? `To ${wP.name}` : '', note: marrNote
-            });
+            hP.events.push({ type: 'MARR', label: 'Marriage', date: marrDate, place: marrPlace, description: wP ? `To ${wP.name}` : '', note: marrNote });
           }
           if (wP) {
             wP.marriages.push({ date: marrDate, place: marrPlace, spouseName: hP ? hP.name : '', note: marrNote });
-            wP.events.push({
-              type: 'MARR', label: 'Marriage', date: marrDate, place: marrPlace,
-              description: hP ? `To ${hP.name}` : '', note: marrNote
-            });
+            wP.events.push({ type: 'MARR', label: 'Marriage', date: marrDate, place: marrPlace, description: hP ? `To ${hP.name}` : '', note: marrNote });
           }
         }
         for (const fn of famNotes) {
@@ -2047,7 +2283,8 @@
       buildMapEventsIndex();
       syncMapYearSliderUI();
       updateStatusBanner(fileName, parsed.size, isSample);
-      document.getElementById('brand-sub').textContent = `${parsed.size.toLocaleString()} individuals`;
+      const subEl = document.getElementById('brand-sub');
+      if (subEl) subEl.textContent = `${parsed.size.toLocaleString()} individuals`;
       renderCurrentView({ refitMap: true });
     }
 
@@ -2068,7 +2305,7 @@
       } else {
         banner.classList.remove('is-warning');
         textEl.innerHTML = `<strong>Loaded:</strong> ${escapeHtml(fileName)} (${count.toLocaleString()} individuals)`;
-        actionsEl.innerHTML = `<label for="ged-file-input" class="btn" id="banner-change-btn" role="button" tabindex="0">Change File</label>`;
+        actionsEl.innerHTML = `<label for="ged-file-input" class="btn" id="banner-change-btn" role="button" tabindex="0">Change .ged File</label>`;
       }
     }
 
@@ -2091,6 +2328,7 @@
       else if (currentView === 'fan') renderFanChart();
       else if (currentView === 'map') renderMapView({ refit: refitMap });
       else if (currentView === 'index') renderPeopleIndex();
+      else if (currentView === 'timeline') renderTimelineView();
       else if (currentView === 'details') renderDetailsView(selectedId);
     }
 
@@ -2108,12 +2346,8 @@
         const pedi = link.pedi || 'birth';
         if (mode === 'birth' && pedi !== 'birth') continue;
         if (mode === 'adopted' && pedi !== 'adopted' && pedi !== 'foster') continue;
-        if (link.fatherId && peopleMap.has(link.fatherId)) {
-          entries.push({ id: link.fatherId, pedi, role: 'father' });
-        }
-        if (link.motherId && peopleMap.has(link.motherId)) {
-          entries.push({ id: link.motherId, pedi, role: 'mother' });
-        }
+        if (link.fatherId && peopleMap.has(link.fatherId)) entries.push({ id: link.fatherId, pedi, role: 'father' });
+        if (link.motherId && peopleMap.has(link.motherId)) entries.push({ id: link.motherId, pedi, role: 'mother' });
       }
       return entries;
     }
@@ -2162,8 +2396,6 @@
         btn.className = `ped-expand-btn${isExpanded ? ' is-expanded' : ''}`;
         btn.textContent = isExpanded ? '−' : '+';
         btn.title = isExpanded ? 'Collapse parents' : `Show ${parentEntries.length} parent(s)`;
-        btn.setAttribute('aria-label', isExpanded ? 'Collapse parents' : `Show ${parentEntries.length} parent(s)`);
-        btn.setAttribute('aria-expanded', String(isExpanded));
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           e.preventDefault();
@@ -2202,27 +2434,16 @@
       const rootNode = buildPedigreeNode(focusId || rootId, new Set(), true);
       if (rootNode) stageEl.appendChild(rootNode);
 
-      if (!treePanZoom) {
-        treePanZoom = initTreePanZoom(viewportEl, stageEl);
-      } else if (!preservePanZoom) {
-        treePanZoom.reset();
-      } else {
-        treePanZoom.applyTransform();
-      }
+      if (!treePanZoom) treePanZoom = initTreePanZoom(viewportEl, stageEl);
+      else if (!preservePanZoom) treePanZoom.reset();
+      else treePanZoom.applyTransform();
     }
 
     function initTreePanZoom(viewportEl, stageEl) {
-      let scale = 0.95;
-      let panX = 20;
-      let panY = 20;
-      const MIN_SCALE = 0.3;
-      const MAX_SCALE = 2.4;
-
+      let scale = 0.95, panX = 20, panY = 20;
+      const MIN_SCALE = 0.3, MAX_SCALE = 2.4;
       const pointers = new Map();
-      let isDragging = false;
-      let startX = 0, startY = 0;
-      let dragDistance = 0;
-      let lastPinchDist = null;
+      let isDragging = false, startX = 0, startY = 0, dragDistance = 0, lastPinchDist = null;
 
       function applyTransform() {
         stageEl.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
@@ -2230,8 +2451,7 @@
 
       function zoomAt(clientX, clientY, factor) {
         const rect = viewportEl.getBoundingClientRect();
-        const mx = clientX - rect.left;
-        const my = clientY - rect.top;
+        const mx = clientX - rect.left, my = clientY - rect.top;
         const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * factor));
         const ratio = nextScale / scale;
         panX = mx - (mx - panX) * ratio;
@@ -2240,23 +2460,14 @@
         applyTransform();
       }
 
-      function reset() {
-        scale = 0.95;
-        panX = 20;
-        panY = 20;
-        applyTransform();
-      }
+      function reset() { scale = 0.95; panX = 20; panY = 20; applyTransform(); }
 
       viewportEl.addEventListener('pointerdown', (e) => {
         if (e.target.closest('.tree-controls, .ped-expand-btn')) return;
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try { viewportEl.setPointerCapture(e.pointerId); } catch (_) {}
-
         if (pointers.size === 1) {
-          isDragging = true;
-          dragDistance = 0;
-          startX = e.clientX - panX;
-          startY = e.clientY - panY;
+          isDragging = true; dragDistance = 0; startX = e.clientX - panX; startY = e.clientY - panY;
           viewportEl.classList.add('is-dragging');
         } else if (pointers.size === 2) {
           const [p1, p2] = [...pointers.values()];
@@ -2267,13 +2478,10 @@
       viewportEl.addEventListener('pointermove', (e) => {
         if (!pointers.has(e.pointerId)) return;
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
         if (pointers.size === 1 && isDragging) {
-          const nextX = e.clientX - startX;
-          const nextY = e.clientY - startY;
+          const nextX = e.clientX - startX, nextY = e.clientY - startY;
           dragDistance += Math.hypot(nextX - panX, nextY - panY);
-          panX = nextX;
-          panY = nextY;
+          panX = nextX; panY = nextY;
           applyTransform();
         } else if (pointers.size === 2) {
           const [p1, p2] = [...pointers.values()];
@@ -2286,22 +2494,14 @@
       const endPointer = (e) => {
         pointers.delete(e.pointerId);
         if (pointers.size < 2) lastPinchDist = null;
-        if (pointers.size === 0) {
-          isDragging = false;
-          viewportEl.classList.remove('is-dragging');
-        }
+        if (pointers.size === 0) { isDragging = false; viewportEl.classList.remove('is-dragging'); }
       };
       viewportEl.addEventListener('pointerup', endPointer);
       viewportEl.addEventListener('pointercancel', endPointer);
-
       viewportEl.addEventListener('click', (e) => {
         if (e.target.closest('.tree-controls, .ped-expand-btn')) return;
-        if (dragDistance > 6) {
-          e.stopPropagation();
-          e.preventDefault();
-        }
+        if (dragDistance > 6) { e.stopPropagation(); e.preventDefault(); }
       }, true);
-
       viewportEl.addEventListener('wheel', (e) => {
         e.preventDefault();
         zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89);
@@ -2343,81 +2543,55 @@
       const svg = document.getElementById('fan-svg');
       const rawDepth = document.getElementById('fan-depth').value;
       const requestedDepth = parseInt(rawDepth, 10);
-      const isInfinite = requestedDepth === 0;
-      const MAX_SAFE_DEPTH = 32; // Hard safety cap against extreme/pathological graphs
-      const depthCap = isInfinite ? MAX_SAFE_DEPTH : (requestedDepth || 4);
-
+      const depthCap = requestedDepth === 0 ? 32 : (requestedDepth || 4);
       const root = peopleMap.get(focusId) || peopleMap.get(rootId);
       if (!svg || !root) return;
 
-      // Sparse, cycle-safe traversal: collect only existing ancestors grouped by generation
       const layers = [[{ person: root, s: 180, e: 360 }]];
       const visited = new Set([root.id]);
 
       for (let g = 1; g < depthCap; g++) {
         const prevLayer = layers[g - 1];
         const nextLayer = [];
-
         for (const node of prevLayer) {
           const span = (node.e - node.s) / 2;
           const p = node.person;
-
           const f = p?.fatherId ? peopleMap.get(p.fatherId) : null;
-          if (f && !visited.has(f.id)) {
-            visited.add(f.id);
-            nextLayer.push({ person: f, s: node.s, e: node.s + span });
-          }
-
+          if (f && !visited.has(f.id)) { visited.add(f.id); nextLayer.push({ person: f, s: node.s, e: node.s + span }); }
           const m = p?.motherId ? peopleMap.get(p.motherId) : null;
-          if (m && !visited.has(m.id)) {
-            visited.add(m.id);
-            nextLayer.push({ person: m, s: node.s + span, e: node.e });
-          }
+          if (m && !visited.has(m.id)) { visited.add(m.id); nextLayer.push({ person: m, s: node.s + span, e: node.e }); }
         }
-
         if (nextLayer.length === 0) break;
         layers.push(nextLayer);
       }
 
-      // Compute ring dimensions so all rendered generations fit inside the viewBox
       const totalRings = Math.max(1, layers.length);
-      const cx = 460;
-      const cy = 435;
-      const maxR = 395;
+      const cx = 460, cy = 435, maxR = 395;
       const centerR = totalRings > 10 ? 48 : (totalRings > 6 ? 56 : 68);
       const ringW = (maxR - centerR) / Math.max(1, totalRings - 1);
 
-      let html = `<circle cx="${cx}" cy="${cy}" r="${centerR}" fill="#2d5a43" stroke="#faf8f4" stroke-width="2" class="fan-wedge" data-id="${escapeHtml(root.id)}" />`;
+      let html = `<circle cx="${cx}" cy="${cy}" r="${centerR}" fill="#356e52" stroke="#d8b56c" stroke-width="2" class="fan-wedge" data-id="${escapeHtml(root.id)}" />`;
       const rootFs = centerR < 52 ? 10 : (centerR < 60 ? 11 : 13);
-      html += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="${rootFs}" font-weight="700" pointer-events="none">${escapeHtml(root.name.split(' ').slice(0, 2).join(' '))}</text>`;
-      html += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#e6efe9" font-size="${Math.max(8, rootFs - 3)}" pointer-events="none">${escapeHtml(getLifespan(root))}</text>`;
+      html += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#fbf3e4" font-family="Georgia,serif" font-size="${rootFs}" font-weight="700" pointer-events="none">${escapeHtml(root.name.split(' ').slice(0, 2).join(' '))}</text>`;
+      html += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#e3d2b8" font-size="${Math.max(8, rootFs - 3)}" pointer-events="none">${escapeHtml(getLifespan(root))}</text>`;
 
       for (let g = 1; g < layers.length; g++) {
         const layer = layers[g];
         const rIn = centerR + (g - 1) * ringW;
         const rOut = rIn + ringW;
-
         for (const node of layer) {
-          const p = node.person;
-          const s = node.s;
-          const e = node.e;
-          const mid = (s + e) / 2;
-          const wedgeDeg = e - s;
-          const fill = p.sex === 'F' ? '#f7f1e3' : '#eaf1ed';
-
+          const p = node.person, s = node.s, e = node.e, mid = (s + e) / 2, wedgeDeg = e - s;
+          const fill = p.sex === 'F' ? '#8f6b47' : '#3d6953';
           html += `<path d="${arcPath(cx, cy, rIn, rOut, s, e)}" fill="${fill}" class="fan-wedge" data-id="${escapeHtml(p.id)}" />`;
-
-          // Render text only when the wedge has enough arc/radial space to stay legible
           if (wedgeDeg >= 3.5 && ringW >= 18) {
             const [tx, ty] = polar(cx, cy, (rIn + rOut) / 2, mid);
             const rot = mid > 270 ? mid - 360 : mid - 180;
             const fs = Math.max(6.5, Math.min(12, ringW * 0.28, wedgeDeg * 0.65));
             const maxChars = Math.max(4, Math.floor((ringW / fs) * 1.15));
             const label = p.name.length > maxChars ? p.name.slice(0, maxChars - 1) + '…' : p.name;
-
             html += `<g transform="translate(${tx},${ty}) rotate(${rot})" pointer-events="none">
-              <text text-anchor="middle" y="${ringW >= 32 ? -2 : 2}" font-size="${fs.toFixed(1)}" font-weight="600" fill="#26231f">${escapeHtml(label)}</text>
-              ${ringW >= 32 && wedgeDeg >= 8 ? `<text text-anchor="middle" y="${fs.toFixed(1)}" font-size="${Math.max(6, fs - 2).toFixed(1)}" fill="#5c564e">${escapeHtml(getLifespan(p))}</text>` : ''}
+              <text text-anchor="middle" y="${ringW >= 32 ? -2 : 2}" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fbf3e4">${escapeHtml(label)}</text>
+              ${ringW >= 32 && wedgeDeg >= 8 ? `<text text-anchor="middle" y="${fs.toFixed(1)}" font-size="${Math.max(6, fs - 2).toFixed(1)}" fill="#e3d2b8">${escapeHtml(getLifespan(p))}</text>` : ''}
             </g>`;
           }
         }
@@ -2425,431 +2599,98 @@
 
       svg.innerHTML = html;
       svg.querySelectorAll('.fan-wedge[data-id]').forEach(el => {
-        const id = el.getAttribute('data-id');
-        if (!id) return;
-        el.addEventListener('click', () => {
-          selectedId = id;
-          switchView('details');
-        });
+        el.addEventListener('click', () => { selectedId = el.getAttribute('data-id'); switchView('details'); });
       });
     }
 
     /*************************************************************************
-     * 7. MAP VIEW (Leaflet + Dual-Handle Year Slider + Zoom-Responsive Dots)
+     * 7. MAP VIEW (Leaflet + Kartverket Stedsnavn Geocoding)
      *************************************************************************/
     const KNOWN_PLACES = {
-      'montemesola': [40.5622, 17.3358],
-      'taranto': [40.4644, 17.2470],
-      'potenza picena': [43.3667, 13.6197],
-      'macerata': [43.2985, 13.4533],
-      'marche': [43.3000, 13.4000],
-      'bari': [41.1171, 16.8719],
-      'alberobello': [40.7864, 17.2375],
-      'polignano a mare': [40.9963, 17.2191],
-      'grottaglie': [40.5356, 17.4342],
-      'martina franca': [40.7069, 17.3369],
-      'brindisi': [40.6327, 17.9418],
-      'lecce': [40.3515, 18.1750],
-      'napoli': [40.8518, 14.2681],
-      'naples': [40.8518, 14.2681],
-      'roma': [41.9028, 12.4964],
-      'rome': [41.9028, 12.4964],
-      'milano': [45.4642, 9.1900],
-      'milan': [45.4642, 9.1900],
-      'torino': [45.0703, 7.6869],
-      'firenze': [43.7696, 11.2558],
-      'palermo': [38.1157, 13.3615],
-      'puglia': [40.8000, 17.1000],
-      'aguadas': [5.6119, -75.4561],
-      'manizales': [5.0703, -75.5138],
-      'caldas': [5.2983, -75.2479],
-      'cartagena': [10.3910, -75.4794],
-      'bogota': [4.7110, -74.0721],
-      'bogotá': [4.7110, -74.0721],
-      'medellin': [6.2442, -75.5812],
-      'medellín': [6.2442, -75.5812],
-      'cali': [3.4516, -76.5320],
-      'sandnes': [58.8524, 5.7352],
-      'stavanger': [58.9699, 5.7331],
-      'rogaland': [58.9700, 5.7300],
-      'lund, rogaland, norway': [58.5197, 6.4614],
-      'lund, rogaland': [58.5197, 6.4614],
-      'bergen': [60.3913, 5.3221],
-      'oslo': [59.9139, 10.7522],
-      'trondheim': [63.4305, 10.3951],
-      'amsterdam': [52.3676, 4.9041],
-      'utrecht': [52.0907, 5.1214],
-      'rotterdam': [51.9244, 4.4777],
-      'london': [51.5072, -0.1276],
-      'paris': [48.8566, 2.3522],
-      'madrid': [40.4168, -3.7038],
-      'berlin': [52.5200, 13.4050]
+      'montemesola': [40.5622, 17.3358], 'taranto': [40.4644, 17.2470],
+      'potenza picena': [43.3667, 13.6197], 'macerata': [43.2985, 13.4533],
+      'marche': [43.3000, 13.4000], 'bari': [41.1171, 16.8719],
+      'puglia': [40.8000, 17.1000], 'aguadas': [5.6119, -75.4561],
+      'manizales': [5.0703, -75.5138], 'caldas': [5.2983, -75.2479],
+      'sandnes': [58.8524, 5.7352], 'stavanger': [58.9699, 5.7331],
+      'rogaland': [58.9700, 5.7300], 'bergen': [60.3913, 5.3221],
+      'oslo': [59.9139, 10.7522], 'trondheim': [63.4305, 10.3951],
+      'amsterdam': [52.3676, 4.9041], 'utrecht': [52.0907, 5.1214],
+      'rotterdam': [51.9244, 4.4777], 'roma': [41.9028, 12.4964],
+      'rome': [41.9028, 12.4964], 'napoli': [40.8518, 14.2681],
+      'milano': [45.4642, 9.1900], 'bogota': [4.7110, -74.0721],
+      'medellin': [6.2442, -75.5812]
     };
 
-    const EVENT_TYPE_LABELS = {
-      BIRT: 'Birth',
-      DEAT: 'Death',
-      RESI: 'Residence',
-      OCCU: 'Occupation',
-      MARR: 'Marriage'
-    };
-
-    /*************************************************************************
-     * PLACE NAME NORMALIZATION & HISTORICAL ALIASES
-     *************************************************************************/
-    const PLACE_ALIASES = {
-      // Norway — historical cities, counties (amt), and spelling variants
-      'christiania': 'Oslo',
-      'kristiania': 'Oslo',
-      'oslo': 'Oslo',
-      'trondhjem': 'Trondheim',
-      'nidaros': 'Trondheim',
-      'trondheim': 'Trondheim',
-      'fredrikshald': 'Halden',
-      'frederikshald': 'Halden',
-      'halden': 'Halden',
-      'smaalenene': 'Østfold',
-      'smaalenene amt': 'Østfold',
-      'smalenene': 'Østfold',
-      'ostfold': 'Østfold',
-      'bratsberg': 'Telemark',
-      'bratsberg amt': 'Telemark',
-      'telemark': 'Telemark',
-      'stavanger amt': 'Rogaland',
-      'rogaland': 'Rogaland',
-      'sandnes': 'Sandnes',
-      'stavanger': 'Stavanger',
-      'hoyland': 'Høyland',
-      'høyland': 'Høyland',
-      'bergen': 'Bergen',
-      'bergenhus': 'Vestland',
-      'nordre bergenhus': 'Vestland',
-      'sondre bergenhus': 'Vestland',
-      'jarlsberg og larvik': 'Vestfold',
-      'buskerud amt': 'Buskerud',
-      'akerhus': 'Akershus',
-      'norge': 'Norway',
-      'norway': 'Norway',
-      'kongeriget norge': 'Norway',
-
-      // Italy — historical, Latin, English, and regional variants
-      'neapolis': 'Napoli',
-      'naples': 'Napoli',
-      'napoli': 'Napoli',
-      'rome': 'Roma',
-      'roma': 'Roma',
-      'milan': 'Milano',
-      'milano': 'Milano',
-      'turin': 'Torino',
-      'torino': 'Torino',
-      'florence': 'Firenze',
-      'firenze': 'Firenze',
-      'apulia': 'Puglia',
-      'puglia': 'Puglia',
-      'tarentum': 'Taranto',
-      'taranto': 'Taranto',
-      'montemesola': 'Montemesola',
-      'potenza picena': 'Potenza Picena',
-      'macerata': 'Macerata',
-      'marche': 'Marche',
-      'bari': 'Bari',
-      'brindisi': 'Brindisi',
-      'lecce': 'Lecce',
-      'palermo': 'Palermo',
-      'grottaglie': 'Grottaglie',
-      'martina franca': 'Martina Franca',
-      'alberobello': 'Alberobello',
-      'polignano a mare': 'Polignano a Mare',
-      'italia': 'Italy',
-      'italy': 'Italy',
-      'regno ditalia': 'Italy',
-
-      // Colombia — colonial, accented, and variant spellings
-      'santafe de bogota': 'Bogotá',
-      'santa fe de bogota': 'Bogotá',
-      'santafe': 'Bogotá',
-      'bogota': 'Bogotá',
-      'bogota d.c.': 'Bogotá',
-      'bogota dc': 'Bogotá',
-      'medellin': 'Medellín',
-      'aguadas': 'Aguadas',
-      'manizales': 'Manizales',
-      'caldas': 'Caldas',
-      'cartagena': 'Cartagena',
-      'cartagena de indias': 'Cartagena',
-      'cali': 'Cali',
-      'colombia': 'Colombia',
-
-      // Netherlands — historical and regional variants
-      'holland': 'Netherlands',
-      'nederland': 'Netherlands',
-      'the netherlands': 'Netherlands',
-      'netherlands': 'Netherlands',
-      'amsterdam': 'Amsterdam',
-      'utrecht': 'Utrecht',
-      'rotterdam': 'Rotterdam'
-    };
-
-    function stripDiacritics(str) {
-      return String(str || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function normalizePlaceName(rawPlace) {
-      const original = String(rawPlace || '').trim();
-      if (!original) {
-        return { original: '', canonical: '', key: '', parts: [] };
-      }
-
-      const rawParts = original
-        .split(',')
-        .map(part => part.trim())
-        .filter(Boolean);
-
-      const canonicalParts = [];
-      for (const rawPart of rawParts) {
-        let cleaned = stripDiacritics(rawPart)
-          .toLowerCase()
-          .replace(/\b(comune\s+di|provincia\s+di|municipio\s+de|departamento\s+de)\b/g, ' ')
-          .replace(/\b(pr\.?|prov\.?|di|amts|amt|herred|sogn|parish|county|commune)\b/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        if (!cleaned) continue;
-
-        if (PLACE_ALIASES[cleaned]) {
-          canonicalParts.push(PLACE_ALIASES[cleaned]);
-        } else {
-          const rawLower = stripDiacritics(rawPart).toLowerCase().replace(/\s+/g, ' ').trim();
-          if (PLACE_ALIASES[rawLower]) {
-            canonicalParts.push(PLACE_ALIASES[rawLower]);
-          } else {
-            const trimmedClean = rawPart
-              .replace(/^(comune\s+di|provincia\s+di|municipio\s+de|departamento\s+de)\s+/i, '')
-              .replace(/^(pr\.?|prov\.?|di)\s+/i, '')
-              .replace(/\s+(amts|amt|herred|sogn|parish|county|commune)$/i, '')
-              .trim();
-            canonicalParts.push(trimmedClean || rawPart);
-          }
-        }
-      }
-
-      const dedupedParts = [];
-      for (const pt of canonicalParts) {
-        const prev = dedupedParts[dedupedParts.length - 1];
-        if (!prev || stripDiacritics(prev).toLowerCase() !== stripDiacritics(pt).toLowerCase()) {
-          dedupedParts.push(pt);
-        }
-      }
-
-      const canonical = dedupedParts.join(', ') || original;
-      const key = stripDiacritics(canonical).toLowerCase();
-      return { original, canonical, key, parts: dedupedParts };
-    }
-
-    /*************************************************************************
-     * KARTVERKET STEDSNAVN GEOCODING (ws.geonorge.no/stedsnavn/v1/navn)
-     *************************************************************************/
+    const EVENT_TYPE_LABELS = { BIRT: 'Birth', DEAT: 'Death', RESI: 'Residence', OCCU: 'Occupation', MARR: 'Marriage' };
     const GEO_CACHE_KEY = 'chirico_kartverket_geo_cache_v1';
     const geoCache = (() => {
-      try {
-        return new Map(Object.entries(JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}')));
-      } catch (_) {
-        return new Map();
-      }
+      try { return new Map(Object.entries(JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}'))); }
+      catch (_) { return new Map(); }
     })();
     const geoInFlight = new Set();
 
-    function saveGeoCache() {
-      try {
-        localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(Object.fromEntries(geoCache.entries())));
-      } catch (_) {}
+    function stripDiacritics(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
 
-    function isNorwegianPlace(placeStr) {
-      const lower = stripDiacritics(String(placeStr || '')).toLowerCase();
-      return lower.includes('norway') || lower.includes('norge');
+    function saveGeoCache() {
+      try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(Object.fromEntries(geoCache.entries()))); } catch (_) {}
     }
 
     function resolvePlaceCoords(placeStr) {
       if (!placeStr) return null;
-      const norm = normalizePlaceName(placeStr);
-      const raw = norm.canonical || String(placeStr).trim();
-      const lower = norm.key;
-
-      // 1. Check cached Kartverket / exact result first
+      const lower = stripDiacritics(placeStr).toLowerCase().trim();
       if (geoCache.has(lower)) {
-        const cached = geoCache.get(lower);
-        return cached ? [cached.lat, cached.lon] : null;
+        const c = geoCache.get(lower);
+        return c ? [c.lat, c.lon] : null;
       }
-      const origLower = String(placeStr).toLowerCase().trim();
-      if (geoCache.has(origLower)) {
-        const cached = geoCache.get(origLower);
-        return cached ? [cached.lat, cached.lon] : null;
-      }
-
-      // 2. Exact match in KNOWN_PLACES only (never collapse specific Norwegian places)
       if (KNOWN_PLACES[lower]) return KNOWN_PLACES[lower];
-      if (KNOWN_PLACES[raw.toLowerCase()]) return KNOWN_PLACES[raw.toLowerCase()];
-
-      const parts = norm.parts.map(s => stripDiacritics(s).toLowerCase()).filter(Boolean);
-      const mostSpecific = parts[0];
-      if (mostSpecific && KNOWN_PLACES[mostSpecific] && parts.length === 1) {
-        return KNOWN_PLACES[mostSpecific];
-      }
-
-      // 3. For unresolved Norwegian places, queue a Kartverket Stedsnavn lookup
-      if (isNorwegianPlace(raw) && !geoInFlight.has(lower)) {
-        queueKartverketLookup(raw, lower);
-        return null;
-      }
-
-      // 4. For non-Norwegian places, keep token matching fallback
+      const parts = lower.split(',').map(s => s.trim()).filter(Boolean);
       for (const part of parts) {
         if (KNOWN_PLACES[part]) return KNOWN_PLACES[part];
       }
-      for (const [key, coords] of Object.entries(KNOWN_PLACES)) {
-        const keyNorm = stripDiacritics(key).toLowerCase();
-        if (lower.includes(keyNorm)) return coords;
+      if ((lower.includes('norway') || lower.includes('norge')) && !geoInFlight.has(lower)) {
+        queueKartverketLookup(placeStr, lower);
+      }
+      for (const [k, coords] of Object.entries(KNOWN_PLACES)) {
+        if (lower.includes(k)) return coords;
       }
       return null;
     }
 
-    async function queueKartverketLookup(placeStr, cacheKeyOverride = null) {
-      const lower = cacheKeyOverride || normalizePlaceName(placeStr).key || placeStr.toLowerCase().trim();
-      if (geoCache.has(lower) || geoInFlight.has(lower)) return;
-      geoInFlight.add(lower);
-
-      const parts = placeStr.split(',').map(s => s.trim()).filter(Boolean);
-      const queryName = parts[0] || placeStr;
-      const contextTokens = parts.slice(1)
-        .map(t => stripDiacritics(t).toLowerCase())
-        .filter(t => t && t !== 'norway' && t !== 'norge');
-
-      const KNOWN_COUNTIES = new Set([
-        'rogaland', 'vestland', 'agder', 'telemark', 'vestfold', 'buskerud',
-        'akershus', 'oslo', 'ostfold', 'innlandet', 'more og romsdal',
-        'trondelag', 'nordland', 'troms', 'finnmark'
-      ]);
-      const expectedCounty = contextTokens.find(t => KNOWN_COUNTIES.has(t)) || null;
-
+    async function queueKartverketLookup(placeStr, cacheKey) {
+      geoInFlight.add(cacheKey);
+      const q = placeStr.split(',')[0].trim();
       try {
-        const url = `https://ws.geonorge.no/stedsnavn/v1/navn?sok=${encodeURIComponent(queryName)}&utkoordsys=4258&treffPerSide=50&side=1`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Kartverket HTTP ${res.status}`);
+        const res = await fetch(`https://ws.geonorge.no/stedsnavn/v1/navn?sok=${encodeURIComponent(q)}&utkoordsys=4258&treffPerSide=10&side=1`);
+        if (!res.ok) return;
         const data = await res.json();
-        let hits = Array.isArray(data.navn) ? data.navn : [];
-
-        if (!hits.length) {
-          geoCache.set(lower, null);
-          saveGeoCache();
-          return;
-        }
-
-        // Strict county guard: never plot a hit outside the expected Norwegian county
-        if (expectedCounty) {
-          const countyHits = hits.filter(hit =>
-            (hit.fylker || []).some(f =>
-              stripDiacritics(f.fylkesnavn || '').toLowerCase().includes(expectedCounty)
-            )
-          );
-          if (countyHits.length === 0) {
-            console.warn(`Kartverket: no "${queryName}" found inside ${expectedCounty} for "${placeStr}"`);
-            geoCache.set(lower, null);
-            saveGeoCache();
-            return;
-          }
-          hits = countyHits;
-        }
-
-        let bestHit = hits[0];
-        let bestScore = -1;
-
-        for (const hit of hits) {
-          let score = 0;
-          const kommuner = (hit.kommuner || []).map(k => stripDiacritics(k.kommunenavn || '').toLowerCase());
-          const fylker = (hit.fylker || []).map(f => stripDiacritics(f.fylkesnavn || '').toLowerCase());
-          const skrivemater = (hit.stedsnavn || []).map(s => stripDiacritics(s.skrivemåte || '').toLowerCase());
-          const objType = (hit.navneobjekttype || '').toLowerCase();
-
-          if (skrivemater.includes(stripDiacritics(queryName).toLowerCase())) score += 10;
-          if (['kommune', 'by', 'tettsted', 'bydel', 'kirke', 'gard'].includes(objType)) score += 6;
-
-          for (const ctx of contextTokens) {
-            if (kommuner.some(k => k === ctx || k.includes(ctx))) score += 20;
-            if (fylker.some(f => f === ctx || f.includes(ctx))) score += 15;
-          }
-          if (score > bestScore) {
-            bestScore = score;
-            bestHit = hit;
-          }
-        }
-
-        const pt = bestHit?.representasjonspunkt;
+        const pt = data?.navn?.[0]?.representasjonspunkt;
         if (pt && typeof pt.nord === 'number' && typeof pt.øst === 'number') {
-          geoCache.set(lower, { lat: pt.nord, lon: pt.øst, source: 'kartverket' });
+          geoCache.set(cacheKey, { lat: pt.nord, lon: pt.øst });
           saveGeoCache();
-          if (currentView === 'map') {
-            renderMapView({ refit: false });
-          }
-        } else {
-          geoCache.set(lower, null);
-          saveGeoCache();
+          if (currentView === 'map') renderMapView({ refit: false });
         }
-      } catch (err) {
-        console.warn('Kartverket lookup failed for:', placeStr, err);
-      } finally {
-        geoInFlight.delete(lower);
+      } catch (_) {} finally {
+        geoInFlight.delete(cacheKey);
       }
     }
 
     function buildMapEventsIndex() {
       const events = [];
       for (const p of peopleMap.values()) {
-        if (p.birthPlace) {
-          events.push({
-            personId: p.id, personName: p.name, type: 'BIRT',
-            date: p.birthDate || '', year: extractYear(p.birthDate),
-            place: p.birthPlace.trim(), detail: 'Birth'
-          });
-        }
-        if (p.deathPlace) {
-          events.push({
-            personId: p.id, personName: p.name, type: 'DEAT',
-            date: p.deathDate || '', year: extractYear(p.deathDate),
-            place: p.deathPlace.trim(), detail: 'Death'
-          });
-        }
+        if (p.birthPlace) events.push({ personId: p.id, personName: p.name, type: 'BIRT', date: p.birthDate || '', year: extractYear(p.birthDate), place: p.birthPlace.trim(), detail: 'Birth' });
+        if (p.deathPlace) events.push({ personId: p.id, personName: p.name, type: 'DEAT', date: p.deathDate || '', year: extractYear(p.deathDate), place: p.deathPlace.trim(), detail: 'Death' });
         for (const r of (p.residences || [])) {
-          if (r.place) {
-            events.push({
-              personId: p.id, personName: p.name, type: 'RESI',
-              date: r.date || '', year: extractYear(r.date),
-              place: r.place.trim(), detail: 'Residence'
-            });
-          }
+          if (r.place) events.push({ personId: p.id, personName: p.name, type: 'RESI', date: r.date || '', year: extractYear(r.date), place: r.place.trim(), detail: 'Residence' });
         }
         if (p.occupation) {
           const occPlace = p.occupationPlace || p.birthPlace || '';
-          if (occPlace) {
-            events.push({
-              personId: p.id, personName: p.name, type: 'OCCU',
-              date: p.occupationDate || p.birthDate || '',
-              year: extractYear(p.occupationDate || p.birthDate),
-              place: occPlace.trim(), detail: p.occupation
-            });
-          }
+          if (occPlace) events.push({ personId: p.id, personName: p.name, type: 'OCCU', date: p.occupationDate || p.birthDate || '', year: extractYear(p.occupationDate || p.birthDate), place: occPlace.trim(), detail: p.occupation });
         }
         for (const m of (p.marriages || [])) {
-          if (m.place) {
-            events.push({
-              personId: p.id, personName: p.name, type: 'MARR',
-              date: m.date || '', year: extractYear(m.date),
-              place: m.place.trim(),
-              detail: m.spouseName ? `Marriage to ${m.spouseName}` : 'Marriage'
-            });
-          }
+          if (m.place) events.push({ personId: p.id, personName: p.name, type: 'MARR', date: m.date || '', year: extractYear(m.date), place: m.place.trim(), detail: m.spouseName ? `Marriage to ${m.spouseName}` : 'Marriage' });
         }
       }
       mapEvents = events;
@@ -2862,141 +2703,43 @@
       const labelEl = document.getElementById('map-year-range-label');
       const allBtn = document.getElementById('map-years-all-btn');
       if (!minEl || !maxEl || !fillEl || !labelEl) return;
-
-      minEl.value = String(mapYearMin);
-      maxEl.value = String(mapYearMax);
-
+      minEl.value = String(mapYearMin); maxEl.value = String(mapYearMax);
       const span = MAP_YEAR_MAX_BOUND - MAP_YEAR_MIN_BOUND;
-      const pctStart = ((mapYearMin - MAP_YEAR_MIN_BOUND) / span) * 100;
-      const pctEnd = ((mapYearMax - MAP_YEAR_MIN_BOUND) / span) * 100;
-      fillEl.style.left = `${Math.max(0, Math.min(100, pctStart))}%`;
-      fillEl.style.width = `${Math.max(0, Math.min(100, pctEnd - pctStart))}%`;
-
-      const maxText = mapYearMax >= MAP_YEAR_MAX_BOUND ? 'Now' : String(mapYearMax);
-      labelEl.textContent = mapShowAllYears ? '1000 – Now' : `${mapYearMin} – ${maxText}`;
+      fillEl.style.left = `${((mapYearMin - MAP_YEAR_MIN_BOUND) / span) * 100}%`;
+      fillEl.style.width = `${((mapYearMax - mapYearMin) / span) * 100}%`;
+      labelEl.textContent = mapShowAllYears ? '1000 – Now' : `${mapYearMin} – ${mapYearMax >= MAP_YEAR_MAX_BOUND ? 'Now' : mapYearMax}`;
       if (allBtn) allBtn.classList.toggle('active', mapShowAllYears);
-    }
-
-    const KARTVERKET_PRIMARY_URL =
-      'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png';
-    const KARTVERKET_FALLBACK_URL =
-      'https://cache.kartverket.no/v1/wmts/1.0.0/toporaster/default/webmercator/{z}/{y}/{x}.png';
-
-    function createKartverketLayerWithFallback() {
-      const layer = L.tileLayer(KARTVERKET_PRIMARY_URL, {
-        maxZoom: 18,
-        bounds: [[57.5, 4.0], [71.5, 31.5]],
-        attribution: '&copy; Kartverket'
-      });
-
-      let switchedToFallback = false;
-      layer.on('tileerror', () => {
-        if (!switchedToFallback) {
-          switchedToFallback = true;
-          console.warn('Kartverket primary tile endpoint failed; switching to topraster fallback.');
-          layer.setUrl(KARTVERKET_FALLBACK_URL);
-        }
-      });
-
-      return layer;
     }
 
     function ensureLeafletMap() {
       const mapEl = document.getElementById('heritage-map');
       const fallbackEl = document.getElementById('map-fallback');
       if (!mapEl) return null;
-
       if (typeof L === 'undefined') {
         mapEl.style.display = 'none';
         if (fallbackEl) fallbackEl.style.display = 'flex';
         return null;
       }
-
       if (!leafletMap) {
         leafletMap = L.map(mapEl, { zoomControl: true, scrollWheelZoom: true }).setView([38, -20], 3);
+        const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+        const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' });
+        const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenTopoMap' });
+        const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+        const kartverket = L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', { maxZoom: 18, bounds: [[57.5, 4.0], [71.5, 31.5]], attribution: '&copy; Kartverket' });
+        const pdok = L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png', { maxZoom: 19, bounds: [[50.7, 3.3], [53.6, 7.3]], attribution: '&copy; PDOK' });
 
-        // 1. Base Layers (Global)
-        const esriTopoLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-          {
-            maxZoom: 19,
-            attribution: 'Tiles &copy; Esri'
-          }
-        );
-
-        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 18,
-          attribution: '&copy; OpenStreetMap contributors'
-        });
-
-        const openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-          maxZoom: 17,
-          attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap'
-        });
-
-        const esriSatelliteLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          {
-            maxZoom: 19,
-            attribution: 'Tiles &copy; Esri'
-          }
-        );
-
-        // 2. Official National Overlays (No API key required)
-        const kartverketNorway = createKartverketLayerWithFallback();
-
-        const pdokNetherlands = L.tileLayer(
-          'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
-          {
-            maxZoom: 19,
-            bounds: [[50.7, 3.3], [53.6, 7.3]],
-            attribution: '&copy; PDOK / Kadaster'
-          }
-        );
-
-        // Default base layer + marker layer group
-        esriTopoLayer.addTo(leafletMap);
+        esriTopo.addTo(leafletMap);
         leafletMarkersLayer = L.layerGroup().addTo(leafletMap);
-
-        const baseLayers = {
-          'Esri Topo (Global)': esriTopoLayer,
-          'OpenStreetMap': osmLayer,
-          'OpenTopoMap (Italy / Terrain)': openTopoLayer,
-          'Satellite (Esri World Imagery)': esriSatelliteLayer
-        };
-
-        const overlays = {
-          'Kartverket Topo (Norway)': kartverketNorway,
-          'PDOK BRT (Netherlands)': pdokNetherlands
-        };
-
-        L.control.layers(baseLayers, overlays, { position: 'topright', collapsed: true }).addTo(leafletMap);
-
-        leafletMap.on('zoomend', () => {
-          if (currentView === 'map') renderMapView({ refit: false });
-        });
+        L.control.layers(
+          { 'Esri Topo': esriTopo, 'OpenStreetMap': osm, 'OpenTopoMap': openTopo, 'Satellite': sat },
+          { 'Kartverket (Norway)': kartverket, 'PDOK (Netherlands)': pdok },
+          { position: 'topright', collapsed: true }
+        ).addTo(leafletMap);
+        leafletMap.on('zoomend', () => { if (currentView === 'map') renderMapView({ refit: false }); });
       }
-
       setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 80);
       return leafletMap;
-    }
-
-    function getMarkerVisualsForZoom(count, zoom) {
-      const logBoost = Math.log2(count + 1);
-      if (zoom <= 3) {
-        const size = Math.min(20, Math.max(14, 13 + Math.round(logBoost * 1.8)));
-        return { size, fontSize: 0, borderWidth: 1.5 };
-      }
-      if (zoom <= 5) {
-        const size = Math.min(26, Math.max(18, 16 + Math.round(logBoost * 2.5)));
-        return { size, fontSize: 9, borderWidth: 2 };
-      }
-      if (zoom <= 8) {
-        const size = Math.min(36, Math.max(22, 20 + Math.round(logBoost * 4.5)));
-        return { size, fontSize: 10, borderWidth: 2 };
-      }
-      const size = Math.min(48, Math.max(28, 24 + Math.round(logBoost * 7)));
-      return { size, fontSize: size >= 38 ? 13 : 11, borderWidth: 2.5 };
     }
 
     function renderMapView({ refit = false } = {}) {
@@ -3008,133 +2751,66 @@
 
       const byPlace = new Map();
       for (const ev of filtered) {
-        const norm = normalizePlaceName(ev.place);
-        const groupKey = norm.key || ev.place.toLowerCase();
-        if (!byPlace.has(groupKey)) {
-          byPlace.set(groupKey, {
-            canonical: norm.canonical || ev.place,
-            events: []
-          });
-        }
-        byPlace.get(groupKey).events.push({
-          ...ev,
-          originalPlace: ev.place,
-          canonicalPlace: norm.canonical || ev.place
-        });
+        const key = stripDiacritics(ev.place).toLowerCase();
+        if (!byPlace.has(key)) byPlace.set(key, { place: ev.place, events: [] });
+        byPlace.get(key).events.push(ev);
       }
 
-      const typeLabel = mapSelectedEventTypes.has('ALL')
-        ? 'all event types'
-        : Array.from(mapSelectedEventTypes).map(t => EVENT_TYPE_LABELS[t] || t).join(', ');
-      const yearLabel = mapShowAllYears
-        ? '1000 – Now'
-        : `${mapYearMin} – ${mapYearMax >= MAP_YEAR_MAX_BOUND ? 'Now' : mapYearMax}`;
-
-      document.getElementById('map-summary-text').textContent = `Showing ${typeLabel} · ${yearLabel}`;
-      document.getElementById('map-events-badge').textContent = `${filtered.length.toLocaleString()} event${filtered.length === 1 ? '' : 's'}`;
-      document.getElementById('map-count-badge').textContent = `${byPlace.size.toLocaleString()} location${byPlace.size === 1 ? '' : 's'}`;
+      document.getElementById('map-summary-text').textContent = `Showing ${mapSelectedEventTypes.has('ALL') ? 'all event types' : [...mapSelectedEventTypes].map(t => EVENT_TYPE_LABELS[t] || t).join(', ')} · ${mapShowAllYears ? '1000 – Now' : `${mapYearMin} – ${mapYearMax >= MAP_YEAR_MAX_BOUND ? 'Now' : mapYearMax}`}`;
+      document.getElementById('map-events-badge').textContent = `${filtered.length.toLocaleString()} events`;
+      document.getElementById('map-count-badge').textContent = `${byPlace.size.toLocaleString()} locations`;
 
       const map = ensureLeafletMap();
       if (map && leafletMarkersLayer) {
-        const currentZoom = map.getZoom();
+        const z = map.getZoom();
         leafletMarkersLayer.clearLayers();
         const bounds = [];
-
         for (const [, group] of byPlace.entries()) {
-          const place = group.canonical;
-          const events = group.events;
-          const coords = resolvePlaceCoords(place);
+          const coords = resolvePlaceCoords(group.place);
           if (!coords) continue;
           bounds.push(coords);
-
-          const count = events.length;
-          const { size, fontSize, borderWidth } = getMarkerVisualsForZoom(count, currentZoom);
+          const count = group.events.length;
+          const size = Math.min(44, Math.max(20, (z <= 4 ? 18 : 24) + Math.round(Math.log2(count + 1) * 5)));
           const icon = L.divIcon({
             className: 'archival-marker-wrap',
-            html: `<div class="archival-marker-circle" style="width:${size}px;height:${size}px;font-size:${fontSize}px;border-width:${borderWidth}px;">${fontSize > 0 ? count : ''}</div>`,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2]
+            html: `<div class="archival-marker-circle" style="width:${size}px;height:${size}px;font-size:${z <= 3 ? 0 : 11}px;">${z <= 3 ? '' : count}</div>`,
+            iconSize: [size, size], iconAnchor: [size / 2, size / 2]
           });
-
-          const popupHtml = `
-            <div>
-              <h4 class="map-popup-title">${escapeHtml(place)} (${count})</h4>
-              <div class="map-popup-list">
-                ${events.slice(0, 30).map(ev => {
-                  const differs = ev.originalPlace && ev.originalPlace.trim().toLowerCase() !== place.trim().toLowerCase();
-                  return `
-                  <div class="map-popup-item">
-                    <button type="button" class="map-popup-link" data-person-id="${escapeHtml(ev.personId)}">${escapeHtml(ev.personName)}</button>
-                    <span style="font-size:0.74rem;color:#5c564e;">
-                      <strong style="color:#7c5f27;">${escapeHtml(EVENT_TYPE_LABELS[ev.type] || ev.type)}</strong>
-                      ${ev.year ? ` · ${ev.year}` : ''}
-                      ${ev.type === 'OCCU' || ev.type === 'MARR' ? ` · ${escapeHtml(ev.detail)}` : ''}
-                    </span>
-                    ${differs ? `<span style="font-size:0.7rem;color:#5c564e;font-style:italic;">Recorded as: ${escapeHtml(ev.originalPlace)}</span>` : ''}
-                  </div>
-                `;
-                }).join('')}
-                ${events.length > 30 ? `<div style="font-size:0.72rem;color:#5c564e;padding-top:2px;">+${events.length - 30} more events</div>` : ''}
-              </div>
-            </div>
-          `;
-
+          const popupHtml = `<div><h4 class="map-popup-title">${escapeHtml(group.place)} (${count})</h4><div class="map-popup-list">${group.events.slice(0, 25).map(ev => `<div class="map-popup-item"><button type="button" class="map-popup-link" data-person-id="${escapeHtml(ev.personId)}">${escapeHtml(ev.personName)}</button><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${renderEventPill(ev.type, EVENT_TYPE_LABELS[ev.type] || ev.type)}<span style="font-size:0.74rem;color:var(--muted);">${ev.year || ''}</span></div></div>`).join('')}</div></div>`;
           const marker = L.marker(coords, { icon }).bindPopup(popupHtml);
           marker.on('popupopen', (e) => {
             const el = e.popup.getElement();
             if (!el) return;
             el.querySelectorAll('.map-popup-link').forEach(btn => {
-              btn.addEventListener('click', () => {
-                selectedId = btn.dataset.personId;
-                switchView('details');
-              });
+              btn.addEventListener('click', () => { selectedId = btn.dataset.personId; switchView('details'); });
             });
           });
           marker.addTo(leafletMarkersLayer);
         }
-
-        if (refit) {
-          if (bounds.length === 1) {
-            map.setView(bounds[0], 8);
-          } else if (bounds.length > 1) {
-            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
-          }
+        if (refit && bounds.length > 0) {
+          if (bounds.length === 1) map.setView(bounds[0], 8);
+          else map.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
         }
       }
 
       const grid = document.getElementById('map-places-grid');
       if (byPlace.size === 0) {
-        grid.innerHTML = `<div class="card">No recorded events match the selected event type and year filter(s).</div>`;
+        grid.innerHTML = `<div class="card">No recorded events match the selected filters.</div>`;
         return;
       }
-
-      grid.innerHTML = Array.from(byPlace.values())
-        .sort((a, b) => b.events.length - a.events.length)
-        .map(group => {
-          const place = group.canonical;
-          const events = group.events;
-          return `
-          <div class="place-card">
-            <h4>${escapeHtml(place)} <span class="badge">${events.length}</span></h4>
-            ${events.slice(0, 8).map(ev => {
-              const differs = ev.originalPlace && ev.originalPlace.trim().toLowerCase() !== place.trim().toLowerCase();
-              return `
-              <button type="button" class="place-event-btn" data-id="${escapeHtml(ev.personId)}">
-                <strong>${escapeHtml(ev.personName)}</strong> — ${escapeHtml(EVENT_TYPE_LABELS[ev.type] || ev.type)}${ev.year ? ` (${ev.year})` : ''}
-                ${differs ? `<div style="font-size:0.7rem;color:var(--muted);font-style:italic;margin-top:1px;">Recorded as: ${escapeHtml(ev.originalPlace)}</div>` : ''}
-              </button>
-            `;
-            }).join('')}
-            ${events.length > 8 ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">+${events.length - 8} more</div>` : ''}
-          </div>
-        `;
-        }).join('');
-
+      grid.innerHTML = [...byPlace.values()].sort((a, b) => b.events.length - a.events.length).map(group => `
+        <div class="place-card">
+          <h4>${escapeHtml(group.place)} <span class="badge">${group.events.length}</span></h4>
+          ${group.events.slice(0, 8).map(ev => `
+            <button type="button" class="place-event-btn" data-id="${escapeHtml(ev.personId)}">
+              <strong>${escapeHtml(ev.personName)}</strong>
+              <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${renderEventPill(ev.type, EVENT_TYPE_LABELS[ev.type] || ev.type)} ${ev.year ? `<span>(${ev.year})</span>` : ''}</span>
+            </button>
+          `).join('')}
+        </div>
+      `).join('');
       grid.querySelectorAll('.place-event-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedId = btn.dataset.id;
-          switchView('details');
-        });
+        btn.addEventListener('click', () => { selectedId = btn.dataset.id; switchView('details'); });
       });
     }
 
@@ -3143,7 +2819,7 @@
      *************************************************************************/
     function renderPeopleIndex() {
       const q = (document.getElementById('index-search').value || '').trim().toLowerCase();
-      let list = Array.from(peopleMap.values());
+      let list = [...peopleMap.values()];
       if (q) {
         list = list.filter(p =>
           p.name.toLowerCase().includes(q) ||
@@ -3161,18 +2837,209 @@
           <td>${escapeHtml(p.birthPlace || '—')}</td>
         </tr>
       `).join('');
-
       document.querySelectorAll('#index-tbody tr').forEach(tr => {
-        tr.addEventListener('click', () => {
-          selectedId = tr.dataset.id;
-          switchView('details');
-        });
+        tr.addEventListener('click', () => { selectedId = tr.dataset.id; switchView('details'); });
       });
     }
 
     /*************************************************************************
-     * 9. DETAILS / PROFILE & CLOUDFLARE WORKER GEMINI PROXY RESEARCH
+     * 9. TIMELINE VIEW (Family + Regional + Global History)
      *************************************************************************/
+    const HISTORICAL_REGIONAL_EVENTS = [
+      { year: 1861, region: 'Italy', title: 'Unification of Italy (Kingdom of Italy proclaimed)' },
+      { year: 1884, region: 'Norway', title: 'Parliamentarism established in Norway' },
+      { year: 1899, region: 'Colombia', title: 'Thousand Days’ War begins in Colombia' },
+      { year: 1905, region: 'Norway', title: 'Dissolution of the union between Norway and Sweden' },
+      { year: 1917, region: 'Netherlands', title: 'Universal male suffrage introduced in the Netherlands' },
+      { year: 1940, region: 'Norway', title: 'German occupation of Norway (1940–1945)' },
+      { year: 1946, region: 'Italy', title: 'Italian Republic founded by national referendum' },
+      { year: 1953, region: 'Netherlands', title: 'North Sea flood leads to the Delta Works project' },
+      { year: 1969, region: 'Norway', title: 'Ekofisk oil discovery near Rogaland transforms Stavanger & Sandnes' },
+      { year: 1991, region: 'Colombia', title: 'New Colombian Constitution enacted' }
+    ];
+
+    const HISTORICAL_GLOBAL_EVENTS = [
+      { year: 1889, title: 'Eiffel Tower completed for the Paris World’s Fair' },
+      { year: 1903, title: 'Wright brothers achieve the first powered flight' },
+      { year: 1914, title: 'Outbreak of World War I' },
+      { year: 1929, title: 'Wall Street Crash marks start of the Great Depression' },
+      { year: 1939, title: 'Outbreak of World War II' },
+      { year: 1945, title: 'End of World War II & founding of the United Nations' },
+      { year: 1969, title: 'Apollo 11 Moon Landing' },
+      { year: 1989, title: 'Fall of the Berlin Wall' },
+      { year: 2007, title: 'Modern smartphone era begins' },
+      { year: 2020, title: 'COVID-19 global pandemic' }
+    ];
+
+    function renderTimelineView() {
+      const streamEl = document.getElementById('tl-stream');
+      if (!streamEl) return;
+      const items = [];
+
+      if (tlEnabledScopes.has('family')) {
+        for (const p of peopleMap.values()) {
+          for (const ev of (p.events || [])) {
+            const yr = extractYear(ev.date);
+            if (!yr) continue;
+            if (tlRegionFilter !== 'ALL' && !(ev.place || '').toLowerCase().includes(tlRegionFilter.toLowerCase())) continue;
+            items.push({ scope: 'family', year: yr, type: ev.type, label: ev.label || ev.type, personId: p.id, personName: p.name, place: ev.place || '', desc: ev.description || ev.note || '' });
+          }
+        }
+      }
+      if (tlEnabledScopes.has('regional')) {
+        for (const ev of HISTORICAL_REGIONAL_EVENTS) {
+          if (tlRegionFilter !== 'ALL' && ev.region !== tlRegionFilter) continue;
+          items.push({ scope: 'regional', year: ev.year, region: ev.region, title: ev.title });
+        }
+      }
+      if (tlEnabledScopes.has('global')) {
+        for (const ev of HISTORICAL_GLOBAL_EVENTS) {
+          items.push({ scope: 'global', year: ev.year, title: ev.title });
+        }
+      }
+
+      items.sort((a, b) => a.year - b.year);
+      if (items.length === 0) {
+        streamEl.innerHTML = `<div class="card">No timeline events match the current filters.</div>`;
+        return;
+      }
+
+      let lastYear = null;
+      streamEl.innerHTML = items.map(it => {
+        const yearHeader = it.year !== lastYear
+          ? `<div class="tl-year-marker" id="tl-year-${it.year}" data-year="${it.year}">${it.year}</div>`
+          : '';
+        lastYear = it.year;
+
+        if (it.scope === 'family') {
+          return `${yearHeader}
+            <div class="tl-card">
+              <div class="tl-card-head">
+                ${renderEventPill(it.type, it.label)}
+                <button type="button" class="tl-person-btn" data-id="${escapeHtml(it.personId)}">${escapeHtml(it.personName)}</button>
+                ${it.place ? `<span style="font-size:0.76rem;color:var(--muted);">· ${escapeHtml(it.place)}</span>` : ''}
+              </div>
+              ${it.desc ? `<div style="font-size:0.79rem;color:var(--muted);">${escapeHtml(it.desc)}</div>` : ''}
+            </div>`;
+        }
+        if (it.scope === 'regional') {
+          return `${yearHeader}
+            <div class="tl-card is-regional">
+              <div class="tl-card-head">${renderEventPill('REGIONAL', `Regional · ${it.region}`)}</div>
+              <div>${escapeHtml(it.title)}</div>
+            </div>`;
+        }
+        return `${yearHeader}
+          <div class="tl-card is-global">
+            <div class="tl-card-head">${renderEventPill('GLOBAL', 'Global History')}</div>
+            <div>${escapeHtml(it.title)}</div>
+          </div>`;
+      }).join('');
+
+      streamEl.querySelectorAll('.tl-person-btn').forEach(btn => {
+        btn.addEventListener('click', () => { selectedId = btn.dataset.id; switchView('details'); });
+      });
+    }
+
+    /*************************************************************************
+     * 10. DETAILS: RELATION TO CENTER, 5 LONGEST STRANDS & GEMINI RESEARCH
+     *************************************************************************/
+    function computeRelationToCenter(targetId) {
+      const centerId = focusId || rootId;
+      if (!centerId || !targetId) return 'Unknown relation';
+      if (centerId === targetId) return 'Center Person (Self)';
+
+      const getAncestors = (startId) => {
+        const dists = new Map([[startId, 0]]);
+        const queue = [startId];
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          const d = dists.get(cur);
+          if (d >= 12) continue;
+          const p = peopleMap.get(cur);
+          if (!p) continue;
+          for (const pid of getParentIds(p)) {
+            if (!dists.has(pid)) { dists.set(pid, d + 1); queue.push(pid); }
+          }
+        }
+        return dists;
+      };
+
+      const centerP = peopleMap.get(centerId);
+      const targetP = peopleMap.get(targetId);
+      if (centerP && centerP.spouseIds.includes(targetId)) return targetP?.sex === 'F' ? 'Wife / Spouse' : (targetP?.sex === 'M' ? 'Husband / Spouse' : 'Spouse');
+
+      const cAnc = getAncestors(centerId);
+      const tAnc = getAncestors(targetId);
+      let bestC = Infinity, bestT = Infinity;
+
+      for (const [id, dc] of cAnc.entries()) {
+        if (tAnc.has(id)) {
+          const dt = tAnc.get(id);
+          if (dc + dt < bestC + bestT) { bestC = dc; bestT = dt; }
+        }
+      }
+
+      if (bestC === Infinity) return 'Extended / Indirect link';
+      const isF = targetP?.sex === 'F', isM = targetP?.sex === 'M';
+
+      if (bestT === 0) {
+        if (bestC === 1) return isF ? 'Mother' : (isM ? 'Father' : 'Parent');
+        if (bestC === 2) return isF ? 'Grandmother' : (isM ? 'Grandfather' : 'Grandparent');
+        return `${bestC > 3 ? `${bestC - 2}× ` : ''}Great-${isF ? 'grandmother' : (isM ? 'grandfather' : 'grandparent')}`;
+      }
+      if (bestC === 0) {
+        if (bestT === 1) return isF ? 'Daughter' : (isM ? 'Son' : 'Child');
+        if (bestT === 2) return isF ? 'Granddaughter' : (isM ? 'Grandson' : 'Grandchild');
+        return `${bestT > 3 ? `${bestT - 2}× ` : ''}Great-${isF ? 'granddaughter' : (isM ? 'grandson' : 'grandchild')}`;
+      }
+      if (bestC === 1 && bestT === 1) return isF ? 'Sister' : (isM ? 'Brother' : 'Sibling');
+      if (bestC === 2 && bestT === 1) return isF ? 'Aunt' : (isM ? 'Uncle' : 'Aunt/Uncle');
+      if (bestC === 1 && bestT === 2) return isF ? 'Niece' : (isM ? 'Nephew' : 'Niece/Nephew');
+      const cousinDeg = Math.min(bestC, bestT) - 1;
+      const removed = Math.abs(bestC - bestT);
+      return `${cousinDeg}C${removed > 0 ? ` ${removed}× removed` : ''}`;
+    }
+
+    function computeLongestStrands(startId, limit = 5) {
+      const results = [];
+      const dfs = (id, path, visited) => {
+        const p = peopleMap.get(id);
+        if (!p) return;
+        const parents = getParentIds(p).filter(pid => !visited.has(pid));
+        if (parents.length === 0) {
+          results.push([...path]);
+          return;
+        }
+        for (const pid of parents) {
+          const nextV = new Set(visited);
+          nextV.add(pid);
+          path.push(pid);
+          dfs(pid, path, nextV);
+          path.pop();
+        }
+      };
+      dfs(startId, [startId], new Set([startId]));
+      results.sort((a, b) => b.length - a.length);
+      const picked = [];
+      const seenEnds = new Set();
+      for (const path of results) {
+        const end = path[path.length - 1];
+        if (!seenEnds.has(end) || picked.length < limit) {
+          picked.push(path);
+          seenEnds.add(end);
+        }
+        if (picked.length >= limit) break;
+      }
+      return picked;
+    }
+
+    function formatStrandPersonMeta(p) {
+      const yr = extractYear(p.birthDate) || extractYear(p.deathDate);
+      const loc = (p.birthPlace || p.deathPlace || '').split(',')[0].trim();
+      return [yr || '', loc || ''].filter(Boolean).join(' · ') || 'No date/place';
+    }
+
     async function loadProxyConfig() {
       try {
         const res = await fetch('/api/config', { method: 'GET' });
@@ -3181,147 +3048,26 @@
         if (cfg && typeof cfg === 'object') {
           if (cfg.model) proxyConfig.model = cfg.model;
           if (cfg.fallbackModel) proxyConfig.fallbackModel = cfg.fallbackModel;
-          if (cfg.thinkingLevel) proxyConfig.thinkingLevel = cfg.thinkingLevel;
-          if (Number.isFinite(cfg.timeoutMs) && cfg.timeoutMs > 0) {
-            proxyConfig.timeoutMs = cfg.timeoutMs;
-          }
         }
-      } catch (_) {
-        // Offline / preview mode: keep graceful default fallbackModel
-      }
-    }
-
-    function formatStrandPersonMeta(p) {
-      if (!p) return '';
-      const birthYr = extractYear(p.birthDate);
-      const deathYr = extractYear(p.deathDate);
-      const yearPart = birthYr
-        ? String(birthYr)
-        : (deathYr ? `d. ${deathYr}` : getLifespan(p));
-      const locPart = (p.birthPlace || p.deathPlace || '').trim();
-      return locPart ? `${yearPart} · ${locPart}` : yearPart;
-    }
-
-    function computeLongestStrands(startPersonId, limit = 5) {
-      const startPerson = peopleMap.get(startPersonId);
-      if (!startPerson) return [];
-
-      const paths = [];
-      const MAX_DEPTH = 40;
-
-      function dfs(currentId, pathIds, visited) {
-        const person = peopleMap.get(currentId);
-        if (!person) return;
-
-        const parents = getParentEntries(person, 'both')
-          .map(pe => pe.id)
-          .filter(id => peopleMap.has(id) && !visited.has(id));
-
-        if (parents.length === 0 || pathIds.length >= MAX_DEPTH) {
-          if (pathIds.length > 1) {
-            paths.push(pathIds.slice());
-          }
-          return;
-        }
-
-        // Deduplicate parent IDs in case a person is linked in multiple ways
-        const seenParents = new Set();
-        for (const pid of parents) {
-          if (seenParents.has(pid)) continue;
-          seenParents.add(pid);
-          visited.add(pid);
-          pathIds.push(pid);
-          dfs(pid, pathIds, visited);
-          pathIds.pop();
-          visited.delete(pid);
-        }
-      }
-
-      const initialVisited = new Set([startPersonId]);
-      dfs(startPersonId, [startPersonId], initialVisited);
-
-      const getEarliestYear = (path) => {
-        let minYr = Infinity;
-        for (const id of path) {
-          const p = peopleMap.get(id);
-          if (!p) continue;
-          const by = extractYear(p.birthDate);
-          const dy = extractYear(p.deathDate);
-          if (by !== null && by < minYr) minYr = by;
-          else if (dy !== null && dy < minYr) minYr = dy;
-        }
-        return minYr;
-      };
-
-      paths.sort((a, b) => {
-        if (b.length !== a.length) return b.length - a.length;
-        return getEarliestYear(a) - getEarliestYear(b);
-      });
-
-      // Keep distinct terminal ancestors first for variety, then fill remaining slots
-      const selected = [];
-      const seenTerminals = new Set();
-      for (const path of paths) {
-        const termId = path[path.length - 1];
-        if (!seenTerminals.has(termId)) {
-          seenTerminals.add(termId);
-          selected.push(path);
-          if (selected.length >= limit) break;
-        }
-      }
-      if (selected.length < limit) {
-        const selectedKeys = new Set(selected.map(p => p.join('>')));
-        for (const path of paths) {
-          const key = path.join('>');
-          if (!selectedKeys.has(key)) {
-            selectedKeys.add(key);
-            selected.push(path);
-            if (selected.length >= limit) break;
-          }
-        }
-      }
-
-      return selected.map((ids, idx) => {
-        const people = ids.map(id => peopleMap.get(id)).filter(Boolean);
-        const earliest = people[people.length - 1];
-        const earliestYr = getEarliestYear(ids);
-        return {
-          rank: idx + 1,
-          generations: people.length,
-          earliestName: earliest ? earliest.name : 'Unknown',
-          earliestYear: Number.isFinite(earliestYr) ? earliestYr : null,
-          people
-        };
-      });
+      } catch (_) {}
     }
 
     function renderDetailsView(personId) {
       const container = document.getElementById('details-container');
       const p = peopleMap.get(personId) || peopleMap.get(rootId);
-      if (!p) {
-        container.innerHTML = `<div class="card">No ancestor selected.</div>`;
-        return;
-      }
+      if (!p) { container.innerHTML = `<div class="card">No ancestor selected.</div>`; return; }
       selectedId = p.id;
 
-      const bioParents = [];
-      const adoptedParents = [];
-      const otherParents = [];
+      const relationLabel = computeRelationToCenter(p.id);
+      const bioParents = [], adoptedParents = [], otherParents = [];
       const seenBio = new Set(), seenAdop = new Set(), seenOther = new Set();
 
       for (const pe of getParentEntries(p, 'both')) {
         const mp = peopleMap.get(pe.id);
         if (!mp) continue;
-        if (pe.pedi === 'birth' && !seenBio.has(mp.id)) {
-          seenBio.add(mp.id);
-          bioParents.push(mp);
-        } else if (pe.pedi === 'adopted' && !seenAdop.has(mp.id)) {
-          seenAdop.add(mp.id);
-          adoptedParents.push(mp);
-        } else if (pe.pedi !== 'birth' && pe.pedi !== 'adopted' && !seenOther.has(mp.id)) {
-          seenOther.add(mp.id);
-          otherParents.push(mp);
-        }
+        if (pe.pedi === 'birth' && !seenBio.has(mp.id)) { seenBio.add(mp.id); bioParents.push(mp); }
+        else if (pe.pedi === 'adopted' && !seenAdop.has(mp.id)) { seenAdop.add(mp.id); adoptedParents.push(mp); }
+        else if (pe.pedi !== 'birth' && pe.pedi !== 'adopted' && !seenOther.has(mp.id)) { seenOther.add(mp.id); otherParents.push(mp); }
       }
 
       const parents = [...bioParents, ...adoptedParents, ...otherParents];
@@ -3334,17 +3080,16 @@
       ` : '';
 
       const timelineItems = (p.events || []).slice().sort((a, b) => {
-        const ya = extractYear(a.date);
-        const yb = extractYear(b.date);
+        const ya = extractYear(a.date), yb = extractYear(b.date);
         if (ya === null && yb === null) return 0;
         if (ya === null) return 1;
         if (yb === null) return -1;
         return ya - yb;
       });
 
+      const strands = computeLongestStrands(p.id, 5);
       const allNotes = (p.notes || []).map(n => String(n || '').trim()).filter(Boolean);
       const cached = geminiCache.get(p.id);
-      const longestStrands = computeLongestStrands(p.id, 5);
 
       container.innerHTML = `
         <div class="profile-hero">
@@ -3352,6 +3097,7 @@
             <h2>${escapeHtml(p.name)}</h2>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:0.86rem;">
               <span class="badge badge-gold">${escapeHtml(getLifespan(p))}</span>
+              <span class="badge">${escapeHtml(relationLabel)}</span>
               ${p.occupation ? `<span>${escapeHtml(p.occupation)}</span>` : ''}
             </div>
           </div>
@@ -3370,12 +3116,11 @@
               ? `<ul class="timeline-list">${timelineItems.map(it => {
                   const yr = extractYear(it.date);
                   const datePlace = [it.date || (yr ? String(yr) : 'Date unknown'), it.place].filter(Boolean).join(' · ');
-                  const isAdop = it.type === 'ADOP';
-                  return `<li class="timeline-item${isAdop ? ' is-adoption' : ''}">
+                  return `<li class="timeline-item${it.type === 'ADOP' ? ' is-adoption' : ''}">
                     <div class="timeline-head">
+                      ${renderEventIconBadge(it.type)}
                       <span class="timeline-year">${yr ? escapeHtml(yr) : 'Undated'}</span>
-                      <strong>${escapeHtml(it.label || it.type)}</strong>
-                      ${isAdop ? `<span class="badge badge-gold">Adoption</span>` : ''}
+                      ${renderEventPill(it.type, it.label || it.type)}
                       ${it.description ? `<span style="color:var(--muted);font-size:0.8rem;">— ${escapeHtml(it.description)}</span>` : ''}
                     </div>
                     <div class="timeline-meta">${escapeHtml(datePlace)}</div>
@@ -3397,28 +3142,28 @@
         </div>
 
         <div class="card" style="margin-top:16px;">
-          <h3 class="section-title">5 Longest Strands <span class="badge">${longestStrands.length}</span></h3>
-          ${longestStrands.length
-            ? `<div class="strands-list">${longestStrands.map(strand => `
-                <div class="strand-card">
-                  <div class="strand-header">
-                    <span><strong>#${strand.rank}</strong> · Earliest: ${escapeHtml(strand.earliestName)}${strand.earliestYear ? ` (${strand.earliestYear})` : ''}</span>
-                    <span class="badge badge-gold">${strand.generations} generation${strand.generations === 1 ? '' : 's'}</span>
-                  </div>
-                  <div class="strand-chain">
-                    ${strand.people.map((mp, i) => `
-                      <div class="strand-step">
-                        ${i > 0 ? `<span class="strand-arrow" aria-hidden="true">→</span>` : ''}
-                        <button type="button" class="strand-step-btn${i === 0 ? ' is-start' : ''}" data-id="${escapeHtml(mp.id)}" title="Open details for ${escapeHtml(mp.name)}">
-                          <span class="strand-step-name">${escapeHtml(mp.name)}</span>
-                          <span class="strand-step-meta">${escapeHtml(formatStrandPersonMeta(mp))}</span>
-                        </button>
-                      </div>
-                    `).join('')}
-                  </div>
+          <h3 class="section-title">5 Longest Strands <span class="badge badge-gold">${strands.length}</span></h3>
+          <div class="strands-list">
+            ${strands.map((path, idx) => `
+              <div class="strand-row">
+                <div class="strand-header">
+                  <span>Strand #${idx + 1}</span>
+                  <span class="badge">${path.length} generation${path.length === 1 ? '' : 's'}</span>
                 </div>
-              `).join('')}</div>`
-            : `<p style="color:var(--muted);margin:0;font-style:italic;">No recorded parents yet — add parents in your GEDCOM file to trace ancestral strands from ${escapeHtml(p.name)}.</p>`}
+                <div class="strand-chain">
+                  ${path.map((pid, stepIdx) => {
+                    const mp = peopleMap.get(pid);
+                    if (!mp) return '';
+                    return `${stepIdx > 0 ? '<span class="strand-arrow">→</span>' : ''}
+                      <button type="button" class="strand-step-btn" data-id="${escapeHtml(mp.id)}">
+                        <span class="strand-step-name">${escapeHtml(mp.name)}</span>
+                        <span class="strand-step-meta">${escapeHtml(formatStrandPersonMeta(mp))}</span>
+                      </button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
 
         <div class="card" style="margin-top:16px;">
@@ -3426,281 +3171,116 @@
           ${allNotes.length
             ? `<div class="notes-list">${allNotes.map(n => {
                 const isFam = n.startsWith('Family note:');
-                const body = isFam ? n.replace(/^Family note:\s*/, '') : n;
-                return `<div class="note-card">${isFam ? '<span class="note-source">Family Note</span>' : '<span class="note-source">Personal Note</span>'}${escapeHtml(body)}</div>`;
+                return `<div class="note-card"><span class="note-source">${isFam ? 'Family Note' : 'Personal Note'}</span>${escapeHtml(isFam ? n.replace(/^Family note:\s*/, '') : n)}</div>`;
               }).join('')}</div>`
             : `<p style="color:var(--muted);margin:0;font-style:italic;">No notes recorded in GEDCOM for this person.</p>`}
         </div>
       `;
 
-      container.querySelectorAll('.family-chip').forEach(btn => {
+      container.querySelectorAll('.family-chip, .strand-step-btn').forEach(btn => {
         btn.addEventListener('click', () => renderDetailsView(btn.dataset.id));
       });
-
-      container.querySelectorAll('.strand-step-btn').forEach(btn => {
-        btn.addEventListener('click', () => renderDetailsView(btn.dataset.id));
-      });
-
       document.getElementById('details-center-btn').addEventListener('click', () => {
-        focusId = p.id;
-        expandedPedIds.add(p.id);
-        switchView('tree');
+        focusId = p.id; expandedPedIds.add(p.id); switchView('tree');
       });
-
       const famSummary = [
         parents.length ? 'Parents: ' + parents.map(m => m.name).join(', ') : '',
         spouses.length ? 'Spouses: ' + spouses.map(m => m.name).join(', ') : '',
         children.length ? 'Children: ' + children.map(m => m.name).join(', ') : ''
       ].filter(Boolean).join(' | ');
-
       document.getElementById('gemini-search-btn').addEventListener('click', () => searchWithGemini(p, famSummary));
     }
 
     function renderGeminiPanel(p, data, modelUsed = '') {
-      const fields = [
-        ['name', 'Full Name'],
-        ['birthDate', 'Birth Date'],
-        ['birthPlace', 'Birth Place'],
-        ['deathDate', 'Death Date'],
-        ['deathPlace', 'Death Place'],
-        ['occupation', 'Occupation']
-      ];
+      const fields = [['name', 'Full Name'], ['birthDate', 'Birth Date'], ['birthPlace', 'Birth Place'], ['deathDate', 'Death Date'], ['deathPlace', 'Death Place'], ['occupation', 'Occupation']];
       const rows = fields.map(([key, label]) => {
-        const cur = (p[key] || '').trim();
-        const found = (data[key] || '').trim();
+        const cur = (p[key] || '').trim(), found = (data[key] || '').trim();
         const diff = found && found.toLowerCase() !== cur.toLowerCase();
-        return `<tr class="${diff ? 'compare-diff' : ''}">
-          <td><strong>${label}</strong></td>
-          <td>${escapeHtml(cur || '—')}</td>
-          <td>${escapeHtml(found || '—')}</td>
-        </tr>`;
+        return `<tr class="${diff ? 'compare-diff' : ''}"><td><strong>${label}</strong></td><td>${escapeHtml(cur || '—')}</td><td>${escapeHtml(found || '—')}</td></tr>`;
       }).join('');
-
-      return `
-        <div class="gemini-panel">
-          <h3 class="section-title" style="color:#7c5f27;">
-            Gemini Research Findings
-            ${data.confidence ? `<span class="badge badge-gold">${escapeHtml(data.confidence)}</span>` : ''}
-            ${modelUsed ? `<span class="badge">${escapeHtml(modelUsed)}</span>` : ''}
-          </h3>
-          <p style="margin:0 0 10px;font-size:0.86rem;">${escapeHtml(data.historicalContext || 'Research complete.')}</p>
-          ${Array.isArray(data.archivalSuggestions) && data.archivalSuggestions.length ? `<p style="margin:0 0 10px;font-size:0.8rem;color:var(--muted);"><strong>Archives to check:</strong> ${escapeHtml(data.archivalSuggestions.join(', '))}</p>` : ''}
-          ${data.notes ? `<p style="margin:0 0 10px;font-size:0.8rem;color:var(--muted);"><strong>Notes:</strong> ${escapeHtml(data.notes)}</p>` : ''}
-          <div style="overflow-x:auto;">
-            <table class="compare-table">
-              <thead><tr><th>Field</th><th>Current Record</th><th>Gemini Finding</th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-        </div>
-      `;
+      return `<div class="gemini-panel"><h3 class="section-title">Gemini Research Findings ${data.confidence ? `<span class="badge badge-gold">${escapeHtml(data.confidence)}</span>` : ''} ${modelUsed ? `<span class="badge">${escapeHtml(modelUsed)}</span>` : ''}</h3><p style="margin:0 0 10px;">${escapeHtml(data.historicalContext || 'Research complete.')}</p><div style="overflow-x:auto;"><table class="compare-table"><thead><tr><th>Field</th><th>Current Record</th><th>Gemini Finding</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }
 
     async function searchWithGemini(person, immediateFamilySummary = '') {
       const resultsEl = document.getElementById('gemini-results');
       const btn = document.getElementById('gemini-search-btn');
-
       if (btn) { btn.disabled = true; btn.textContent = 'Searching with Gemini…'; }
-      if (resultsEl) {
-        resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Researching historical records via proxy…</div>`;
-      }
-
+      if (resultsEl) resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Researching historical records via proxy…</div>`;
       const payload = {
-        contents: [{
-          parts: [{
-            text: `Research this historical ancestor using Google Search and return ONLY a valid JSON object:
-{
-  "name": "string",
-  "birthDate": "string or null",
-  "birthPlace": "string or null",
-  "deathDate": "string or null",
-  "deathPlace": "string or null",
-  "occupation": "string or null",
-  "historicalContext": "2-4 sentence summary",
-  "archivalSuggestions": ["archive names"],
-  "confidence": "High | Medium | Low",
-  "notes": "discrepancies or caveats"
-}
-Ancestor:
-- Name: ${person.name || 'Unknown'}
-- Birth: ${person.birthDate || 'Unknown'} in ${person.birthPlace || 'Unknown'}
-- Death: ${person.deathDate || 'Unknown'} in ${person.deathPlace || 'Unknown'}
-- Occupation: ${person.occupation || 'Unknown'}
-- Family: ${immediateFamilySummary || 'None'}`
-          }]
-        }],
-        tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0.2 }
+        contents: [{ parts: [{ text: `Research this ancestor and return ONLY JSON { "name", "birthDate", "birthPlace", "deathDate", "deathPlace", "occupation", "historicalContext", "confidence" }. Ancestor: ${person.name}, Birth: ${person.birthDate} in ${person.birthPlace}, Family: ${immediateFamilySummary}` }] }],
+        tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 }
       };
-
-      const callProxy = async (url) => {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const modelHeader = res.headers.get('X-Gemini-Model') || '';
-        if (!res.ok) {
-          const errBody = await res.json().catch(() => ({}));
-          const msg = errBody?.error?.message || errBody?.error || `HTTP ${res.status}`;
-          const err = new Error(msg);
-          err.status = res.status;
-          err.modelHeader = modelHeader;
-          throw err;
-        }
-        const data = await res.json();
-        return { data, modelUsed: modelHeader || proxyConfig.model || proxyConfig.fallbackModel };
-      };
-
       try {
-        let result;
-        try {
-          result = await callProxy('/api/gemini');
-        } catch (primaryErr) {
-          const shouldRetryFallback =
-            primaryErr.status === 504 ||
-            primaryErr.status >= 500 ||
-            primaryErr.status === 429;
-          if (shouldRetryFallback && proxyConfig.fallbackModel) {
-            console.warn('Gemini primary model failed, retrying fallback:', primaryErr);
-            if (resultsEl) {
-              resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Primary model unavailable — retrying with <strong>${escapeHtml(proxyConfig.fallbackModel)}</strong>…</div>`;
-            }
-            const fallbackUrl = `/api/gemini?model=${encodeURIComponent(proxyConfig.fallbackModel)}`;
-            try {
-              result = await callProxy(fallbackUrl);
-            } catch (fallbackErr) {
-              fallbackErr.primaryError = primaryErr;
-              throw fallbackErr;
-            }
-          } else {
-            throw primaryErr;
-          }
-        }
-
-        const rawText = result.data?.candidates?.[0]?.content?.parts?.map(pt => pt.text || '').join('\n') || '';
-        const fenced = rawText.match(/\`\`\`(?:json)?\s*([\s\S]*?)\`\`\`/i);
-        const startIdx = rawText.indexOf('{');
-        const endIdx = rawText.lastIndexOf('}');
-        const jsonString = fenced
-          ? fenced[1].trim()
-          : (startIdx !== -1 && endIdx > startIdx ? rawText.slice(startIdx, endIdx + 1) : '');
-
-        if (!jsonString) throw new Error('Gemini did not return valid JSON.');
-        const parsed = JSON.parse(jsonString);
-        const modelUsed = result.modelUsed || proxyConfig.fallbackModel;
-
+        const res = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.map(pt => pt.text || '').join('\n') || '';
+        const startIdx = rawText.indexOf('{'), endIdx = rawText.lastIndexOf('}');
+        const parsed = JSON.parse(rawText.slice(startIdx, endIdx + 1));
+        const modelUsed = res.headers.get('X-Gemini-Model') || proxyConfig.model || proxyConfig.fallbackModel;
         geminiCache.set(person.id, { data: parsed, modelUsed });
         if (resultsEl) resultsEl.innerHTML = renderGeminiPanel(person, parsed, modelUsed);
       } catch (err) {
-        console.error('Gemini proxy search error:', err);
-        if (resultsEl) {
-          const formatMeta = (e) => [
-            e?.status ? `HTTP ${e.status}` : '',
-            e?.modelHeader ? `model: ${e.modelHeader}` : ''
-          ].filter(Boolean).join(', ');
-          if (err.primaryError) {
-            const pMeta = formatMeta(err.primaryError);
-            const fMeta = formatMeta(err);
-            resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);">
-              <div><strong>Primary failed${pMeta ? ` (${escapeHtml(pMeta)})` : ''}:</strong> ${escapeHtml(err.primaryError.message)}</div>
-              <div style="margin-top:8px;"><strong>Fallback failed${fMeta ? ` (${escapeHtml(fMeta)})` : ''}:</strong> ${escapeHtml(err.message)}</div>
-            </div>`;
-          } else {
-            const meta = formatMeta(err);
-            resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed${meta ? ` (${escapeHtml(meta)})` : ''}:</strong> ${escapeHtml(err.message)}</div>`;
-          }
-        }
+        if (resultsEl) resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed:</strong> ${escapeHtml(err.message)}</div>`;
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Search with Gemini'; }
       }
     }
 
     /*************************************************************************
-     * 10. INITIALIZATION
+     * 11. INITIALIZATION & PWA
      *************************************************************************/
     function initApp() {
-      const fileInput = document.getElementById('ged-file-input');
+      // Inject event icons into Map filter chips
+      document.querySelectorAll('#map-event-filters [data-icon]').forEach(el => {
+        el.innerHTML = getEventIconSvg(el.dataset.icon);
+      });
 
+      const fileInput = document.getElementById('ged-file-input');
       if (fileInput) {
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
           const reader = new FileReader();
           reader.onload = () => {
-            try {
-              parseAndLoadGedcom(reader.result, file.name, false);
-            } catch (err) {
+            try { parseAndLoadGedcom(reader.result, file.name, false); }
+            catch (err) {
               const banner = document.getElementById('gedcom-status-banner');
               if (banner) banner.classList.add('is-warning');
               const textEl = document.getElementById('gedcom-status-text');
               if (textEl) textEl.innerHTML = `<strong style="color:var(--danger);">Import error:</strong> ${escapeHtml(err.message)}`;
-            } finally {
-              fileInput.value = '';
-            }
-          };
-          reader.onerror = () => {
-            const banner = document.getElementById('gedcom-status-banner');
-            if (banner) banner.classList.add('is-warning');
-            const textEl = document.getElementById('gedcom-status-text');
-            if (textEl) textEl.innerHTML = `<strong style="color:var(--danger);">Import error:</strong> Could not read the selected file.`;
-            fileInput.value = '';
+            } finally { fileInput.value = ''; }
           };
           reader.readAsText(file, 'UTF-8');
         });
       }
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchView(btn.dataset.view));
-      });
-
-      document.getElementById('tree-center-root').addEventListener('click', () => {
-        focusId = rootId;
-        expandedPedIds.add(rootId);
-        renderPedigreeTree({ preservePanZoom: false });
-      });
-      document.getElementById('tree-collapse-all').addEventListener('click', () => {
-        expandedPedIds.clear();
-        expandedPedIds.add(focusId || rootId);
-        renderPedigreeTree({ preservePanZoom: true });
-      });
-      document.getElementById('tree-expand-all').addEventListener('click', () => {
-        for (const p of peopleMap.values()) {
-          if (getParentIds(p).length > 0) expandedPedIds.add(p.id);
-        }
-        renderPedigreeTree({ preservePanZoom: true });
-      });
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      document.getElementById('tree-center-root').addEventListener('click', () => { focusId = rootId; expandedPedIds.add(rootId); renderPedigreeTree({ preservePanZoom: false }); });
+      document.getElementById('tree-collapse-all').addEventListener('click', () => { expandedPedIds.clear(); expandedPedIds.add(focusId || rootId); renderPedigreeTree({ preservePanZoom: true }); });
+      document.getElementById('tree-expand-all').addEventListener('click', () => { for (const p of peopleMap.values()) if (getParentIds(p).length > 0) expandedPedIds.add(p.id); renderPedigreeTree({ preservePanZoom: true }); });
       document.querySelectorAll('#ped-mode-toggle [data-ped-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
           pedTreeMode = btn.dataset.pedMode;
-          document.querySelectorAll('#ped-mode-toggle [data-ped-mode]').forEach(b => {
-            b.classList.toggle('active', b.dataset.pedMode === pedTreeMode);
-          });
+          document.querySelectorAll('#ped-mode-toggle [data-ped-mode]').forEach(b => b.classList.toggle('active', b.dataset.pedMode === pedTreeMode));
           renderPedigreeTree({ preservePanZoom: true });
         });
       });
 
       document.getElementById('fan-depth').addEventListener('change', renderFanChart);
-      document.getElementById('fan-center-root').addEventListener('click', () => {
-        focusId = rootId;
-        renderFanChart();
-      });
+      document.getElementById('fan-center-root').addEventListener('click', () => { focusId = rootId; renderFanChart(); });
 
       document.querySelectorAll('#map-event-filters [data-event-type]').forEach(btn => {
         btn.addEventListener('click', () => {
           const type = btn.dataset.eventType;
-          if (type === 'ALL') {
-            mapSelectedEventTypes.clear();
-            mapSelectedEventTypes.add('ALL');
-          } else {
+          if (type === 'ALL') { mapSelectedEventTypes.clear(); mapSelectedEventTypes.add('ALL'); }
+          else {
             mapSelectedEventTypes.delete('ALL');
             if (mapSelectedEventTypes.has(type)) mapSelectedEventTypes.delete(type);
             else mapSelectedEventTypes.add(type);
             if (mapSelectedEventTypes.size === 0) mapSelectedEventTypes.add('ALL');
           }
-          document.querySelectorAll('#map-event-filters [data-event-type]').forEach(b => {
-            b.classList.toggle('active', mapSelectedEventTypes.has(b.dataset.eventType));
-          });
+          document.querySelectorAll('#map-event-filters [data-event-type]').forEach(b => b.classList.toggle('active', mapSelectedEventTypes.has(b.dataset.eventType)));
           renderMapView({ refit: true });
         });
       });
@@ -3708,75 +3288,74 @@ Ancestor:
       const minSlider = document.getElementById('map-year-min-slider');
       const maxSlider = document.getElementById('map-year-max-slider');
       const syncYearSliders = () => {
-        let start = parseInt(minSlider.value, 10);
-        let end = parseInt(maxSlider.value, 10);
+        let start = parseInt(minSlider.value, 10), end = parseInt(maxSlider.value, 10);
         if (start > end) [start, end] = [end, start];
-        mapYearMin = start;
-        mapYearMax = end;
+        mapYearMin = start; mapYearMax = end;
         mapShowAllYears = (mapYearMin === MAP_YEAR_MIN_BOUND && mapYearMax === MAP_YEAR_MAX_BOUND);
         syncMapYearSliderUI();
         renderMapView({ refit: true });
       };
       if (minSlider) minSlider.addEventListener('input', syncYearSliders);
       if (maxSlider) maxSlider.addEventListener('input', syncYearSliders);
-
       document.getElementById('map-years-all-btn').addEventListener('click', () => {
-        mapYearMin = MAP_YEAR_MIN_BOUND;
-        mapYearMax = MAP_YEAR_MAX_BOUND;
-        mapShowAllYears = true;
-        syncMapYearSliderUI();
-        renderMapView({ refit: true });
+        mapYearMin = MAP_YEAR_MIN_BOUND; mapYearMax = MAP_YEAR_MAX_BOUND; mapShowAllYears = true;
+        syncMapYearSliderUI(); renderMapView({ refit: true });
       });
 
       document.getElementById('index-search').addEventListener('input', renderPeopleIndex);
+
+      document.querySelectorAll('#tl-scope-chips [data-tl-scope]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.tlScope;
+          if (tlEnabledScopes.has(s)) tlEnabledScopes.delete(s); else tlEnabledScopes.add(s);
+          btn.classList.toggle('active', tlEnabledScopes.has(s));
+          renderTimelineView();
+        });
+      });
+      document.getElementById('tl-region-filter').addEventListener('change', (e) => { tlRegionFilter = e.target.value; renderTimelineView(); });
+      document.querySelectorAll('.tl-era-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const era = btn.dataset.era;
+          const wrap = document.getElementById('tl-scroll-wrap');
+          if (!wrap) return;
+          if (era === 'all') { wrap.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+          const targetYear = parseInt(era, 10);
+          const markers = [...wrap.querySelectorAll('.tl-year-marker')];
+          const match = markers.find(m => parseInt(m.dataset.year, 10) >= targetYear);
+          if (match) match.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
 
       loadProxyConfig();
       parseAndLoadGedcom(SAMPLE_GEDCOM, 'Sample Data', true);
     }
 
     function safeInitApp() {
-      const spinnerEl = document.getElementById('init-spinner');
-      const dotEl = document.getElementById('status-dot');
-      const bannerEl = document.getElementById('gedcom-status-banner');
-      const textEl = document.getElementById('gedcom-status-text');
       const verEl = document.getElementById('app-version');
       if (verEl) verEl.textContent = APP_VERSION;
-      try {
-        initApp();
-      } catch (err) {
+      try { initApp(); }
+      catch (err) {
         console.error('Initialization error:', err);
+        const spinnerEl = document.getElementById('init-spinner');
+        const dotEl = document.getElementById('status-dot');
+        const textEl = document.getElementById('gedcom-status-text');
         if (spinnerEl) spinnerEl.style.display = 'none';
         if (dotEl) dotEl.style.display = 'inline-block';
-        if (bannerEl) bannerEl.classList.add('is-warning');
-        if (textEl) {
-          textEl.innerHTML = `<strong style="color:var(--danger);">Initialization error:</strong> ${escapeHtml(err.message || String(err))}`;
-        }
+        if (textEl) textEl.innerHTML = `<strong style="color:var(--danger);">Initialization error:</strong> ${escapeHtml(err.message || String(err))}`;
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeInitApp);
+    else safeInitApp();
 
-    // Register Service Worker for PWA install & offline app-shell support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch((err) => {
-          console.warn('Service worker registration failed:', err);
-        });
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
     }
 
-    // =========================================================================
-    // PWA INSTALL BUTTON & iOS/SAFARI GUIDANCE
-    // =========================================================================
     let deferredInstallPrompt = null;
     const pwaInstallBtn = document.getElementById('pwa-install-btn');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
-      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
 
     function showIosInstallModal() {
       let backdrop = document.getElementById('pwa-ios-modal');
@@ -3784,65 +3363,27 @@ Ancestor:
         backdrop = document.createElement('div');
         backdrop.id = 'pwa-ios-modal';
         backdrop.className = 'pwa-modal-backdrop';
-        backdrop.setAttribute('role', 'dialog');
-        backdrop.setAttribute('aria-modal', 'true');
-        backdrop.setAttribute('aria-labelledby', 'pwa-ios-modal-title');
-        backdrop.innerHTML = `
-          <div class="pwa-modal">
-            <h3 id="pwa-ios-modal-title">Install Chirico Family Heritage</h3>
-            <p>To install this app on your iPhone or iPad, tap the <strong>Share</strong> button in your browser and select <strong>"Add to Home Screen"</strong>.</p>
-            <div style="display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-primary" id="pwa-ios-modal-close">Got it</button>
-            </div>
-          </div>
-        `;
+        backdrop.innerHTML = `<div class="pwa-modal"><h3>Install Chirico Family Heritage</h3><p>Tap <strong>Share</strong> in your browser and select <strong>"Add to Home Screen"</strong>.</p><div style="display:flex;justify-content:flex-end;"><button type="button" class="btn btn-primary" id="pwa-ios-modal-close">Got it</button></div></div>`;
         document.body.appendChild(backdrop);
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) backdrop.hidden = true;
-        });
-        backdrop.querySelector('#pwa-ios-modal-close').addEventListener('click', () => {
-          backdrop.hidden = true;
-        });
+        backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.hidden = true; });
+        backdrop.querySelector('#pwa-ios-modal-close').addEventListener('click', () => { backdrop.hidden = true; });
       }
       backdrop.hidden = false;
     }
 
-    // Show the button on iOS when not already installed
-    if (pwaInstallBtn && isIos && !isStandalone) {
-      pwaInstallBtn.hidden = false;
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      if (pwaInstallBtn && !isStandalone) {
-        pwaInstallBtn.hidden = false;
-      }
-    });
-
+    if (pwaInstallBtn && isIos && !isStandalone) pwaInstallBtn.hidden = false;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; if (pwaInstallBtn && !isStandalone) pwaInstallBtn.hidden = false; });
     if (pwaInstallBtn) {
       pwaInstallBtn.addEventListener('click', async () => {
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
           const { outcome } = await deferredInstallPrompt.userChoice;
-          console.log('PWA install outcome:', outcome);
           deferredInstallPrompt = null;
-          if (outcome === 'accepted') {
-            pwaInstallBtn.hidden = true;
-          }
-        } else if (isIos && !isStandalone) {
-          showIosInstallModal();
-        }
+          if (outcome === 'accepted') pwaInstallBtn.hidden = true;
+        } else if (isIos && !isStandalone) showIosInstallModal();
       });
     }
-
-    window.addEventListener('appinstalled', () => {
-      console.log('PWA installed successfully.');
-      deferredInstallPrompt = null;
-      if (pwaInstallBtn) {
-        pwaInstallBtn.hidden = true;
-      }
-    });
+    window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; if (pwaInstallBtn) pwaInstallBtn.hidden = true; });
   </script>
 </body>
 </html>
