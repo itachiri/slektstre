@@ -5,7 +5,7 @@ const ALLOWED_THINKING_LEVELS = new Set(["minimal", "low", "medium", "high"]);
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const configuredModel = (env.GEMINI_MODEL || "gemini-helium").trim();
+    const configuredModel = (env.GEMINI_MODEL || "gemini-4-hydrogen").trim();
 
     const parsedTimeout = Number.parseInt(env.GEMINI_TIMEOUT, 10);
     const upstreamTimeoutMs =
