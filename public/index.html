@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2027-01-02 19:00 CET" />
+  <meta name="app-version" content="2027-01-02 19:05 CET" />
   <title>Chirico Family Heritage</title>
   <!-- PWA Manifest & Mobile Web App Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
@@ -1306,7 +1306,7 @@
         <div class="brand-crest" aria-hidden="true">C</div>
         <div>
           <h1 class="brand-title">Chirico Family Heritage</h1>
-          <div class="brand-sub"><span id="brand-sub">Archival Genealogy Explorer</span> · <span id="app-version" style="font-size: 0.72rem; opacity: 0.65;">v2027.01.02-1900</span><button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>Install App</button></div>
+          <div class="brand-sub"><span id="brand-sub">Archival Genealogy Explorer</span> · <span id="app-version" style="font-size: 0.72rem; opacity: 0.65;">v2027.01.02-1905</span><button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>Install App</button></div>
         </div>
       </div>
 
@@ -1489,7 +1489,7 @@
     /*************************************************************************
      * 1. CONSTANTS, PROXY CONFIG & BUILT-IN 4-GENERATION SAMPLE DATA
      *************************************************************************/
-    const APP_VERSION = 'v2027.01.02-1900';
+    const APP_VERSION = 'v2027.01.02-1905';
     const proxyConfig = {
       model: null,
       fallbackModel: 'gemini-3.5-flash-lite',
@@ -3330,11 +3330,17 @@ Ancestor:
             primaryErr.status >= 500 ||
             primaryErr.status === 429;
           if (shouldRetryFallback && proxyConfig.fallbackModel) {
+            console.warn('Gemini primary model failed, retrying fallback:', primaryErr);
             if (resultsEl) {
               resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Primary model unavailable — retrying with <strong>${escapeHtml(proxyConfig.fallbackModel)}</strong>…</div>`;
             }
             const fallbackUrl = `/api/gemini?model=${encodeURIComponent(proxyConfig.fallbackModel)}`;
-            result = await callProxy(fallbackUrl);
+            try {
+              result = await callProxy(fallbackUrl);
+            } catch (fallbackErr) {
+              fallbackErr.primaryError = primaryErr;
+              throw fallbackErr;
+            }
           } else {
             throw primaryErr;
           }
@@ -3357,11 +3363,21 @@ Ancestor:
       } catch (err) {
         console.error('Gemini proxy search error:', err);
         if (resultsEl) {
-          const meta = [
-            err.status ? `HTTP ${err.status}` : '',
-            err.modelHeader ? `model: ${err.modelHeader}` : ''
+          const formatMeta = (e) => [
+            e?.status ? `HTTP ${e.status}` : '',
+            e?.modelHeader ? `model: ${e.modelHeader}` : ''
           ].filter(Boolean).join(', ');
-          resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed${meta ? ` (${escapeHtml(meta)})` : ''}:</strong> ${escapeHtml(err.message)}</div>`;
+          if (err.primaryError) {
+            const pMeta = formatMeta(err.primaryError);
+            const fMeta = formatMeta(err);
+            resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);">
+              <div><strong>Primary failed${pMeta ? ` (${escapeHtml(pMeta)})` : ''}:</strong> ${escapeHtml(err.primaryError.message)}</div>
+              <div style="margin-top:8px;"><strong>Fallback failed${fMeta ? ` (${escapeHtml(fMeta)})` : ''}:</strong> ${escapeHtml(err.message)}</div>
+            </div>`;
+          } else {
+            const meta = formatMeta(err);
+            resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed${meta ? ` (${escapeHtml(meta)})` : ''}:</strong> ${escapeHtml(err.message)}</div>`;
+          }
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Search with Gemini'; }
