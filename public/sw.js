@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chirico-heritage-2027-01-02-1504';
+const CACHE_NAME = 'chirico-heritage-2027-01-02-1700';
 const APP_SHELL = [
   '/',
   '/index.html',

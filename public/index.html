@@ -3523,9 +3523,8 @@ Ancestor:
     let deferredInstallPrompt = null;
     const pwaInstallBtn = document.getElementById('pwa-install-btn');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIosSafari = /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
-      /safari/i.test(window.navigator.userAgent) &&
-      !/crios|fxios|edgios|opios/i.test(window.navigator.userAgent);
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
 
     function showIosInstallModal() {
       let backdrop = document.getElementById('pwa-ios-modal');
@@ -3539,7 +3538,7 @@ Ancestor:
         backdrop.innerHTML = `
           <div class="pwa-modal">
             <h3 id="pwa-ios-modal-title">Install Chirico Family Heritage</h3>
-            <p>To install this app on your iPhone or iPad, tap the <strong>Share</strong> button in Safari and select <strong>"Add to Home Screen"</strong>.</p>
+            <p>To install this app on your iPhone or iPad, tap the <strong>Share</strong> button in your browser and select <strong>"Add to Home Screen"</strong>.</p>
             <div style="display:flex;justify-content:flex-end;">
               <button type="button" class="btn btn-primary" id="pwa-ios-modal-close">Got it</button>
             </div>
@@ -3556,8 +3555,8 @@ Ancestor:
       backdrop.hidden = false;
     }
 
-    // Show the button on iOS/Safari when not already installed
-    if (pwaInstallBtn && isIosSafari && !isStandalone) {
+    // Show the button on iOS when not already installed
+    if (pwaInstallBtn && isIos && !isStandalone) {
       pwaInstallBtn.hidden = false;
     }
 
@@ -3579,7 +3578,7 @@ Ancestor:
           if (outcome === 'accepted') {
             pwaInstallBtn.hidden = true;
           }
-        } else if (isIosSafari && !isStandalone) {
+        } else if (isIos && !isStandalone) {
           showIosInstallModal();
         }
       });
