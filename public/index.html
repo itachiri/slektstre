@@ -1386,9 +1386,15 @@
             <option value="3">3 Generations</option>
             <option value="4" selected>4 Generations</option>
             <option value="5">5 Generations</option>
+            <option value="6">6 Generations</option>
+            <option value="8">8 Generations</option>
+            <option value="10">10 Generations</option>
+            <option value="0">∞ (All)</option>
           </select>
           <button id="fan-center-root" type="button" class="btn">Center on Root</button>
         </div>
+        <span style="font-size:0.78rem;color:var(--muted);">Click any wedge to inspect profile · Only populated ancestors are rendered</span>
+      </div>
         <span style="font-size:0.78rem;color:var(--muted);">Click any wedge to inspect profile</span>
       </div>
       <div class="card">
@@ -2237,45 +2243,86 @@
 
     function renderFanChart() {
       const svg = document.getElementById('fan-svg');
-      const depth = parseInt(document.getElementById('fan-depth').value, 10) || 4;
+      const rawDepth = document.getElementById('fan-depth').value;
+      const requestedDepth = parseInt(rawDepth, 10);
+      const isInfinite = requestedDepth === 0;
+      const MAX_SAFE_DEPTH = 32; // Hard safety cap against extreme/pathological graphs
+      const depthCap = isInfinite ? MAX_SAFE_DEPTH : (requestedDepth || 4);
+
       const root = peopleMap.get(focusId) || peopleMap.get(rootId);
       if (!svg || !root) return;
 
-      const cx = 460, cy = 435, maxR = 395, centerR = 68;
-      const ringW = (maxR - centerR) / Math.max(1, depth - 1);
-      let html = `<circle cx="${cx}" cy="${cy}" r="${centerR}" fill="#2d5a43" stroke="#faf8f4" stroke-width="2" class="fan-wedge" data-id="${escapeHtml(root.id)}" />`;
-      html += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="13" font-weight="700" pointer-events="none">${escapeHtml(root.name.split(' ').slice(0, 2).join(' '))}</text>`;
-      html += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#e6efe9" font-size="10" pointer-events="none">${escapeHtml(getLifespan(root))}</text>`;
+      // Sparse, cycle-safe traversal: collect only existing ancestors grouped by generation
+      const layers = [[{ person: root, s: 180, e: 360 }]];
+      const visited = new Set([root.id]);
 
-      let gen = [root];
-      for (let g = 1; g < depth; g++) {
-        const next = [];
-        for (const p of gen) {
-          next.push(p?.fatherId ? peopleMap.get(p.fatherId) : null);
-          next.push(p?.motherId ? peopleMap.get(p.motherId) : null);
+      for (let g = 1; g < depthCap; g++) {
+        const prevLayer = layers[g - 1];
+        const nextLayer = [];
+
+        for (const node of prevLayer) {
+          const span = (node.e - node.s) / 2;
+          const p = node.person;
+
+          const f = p?.fatherId ? peopleMap.get(p.fatherId) : null;
+          if (f && !visited.has(f.id)) {
+            visited.add(f.id);
+            nextLayer.push({ person: f, s: node.s, e: node.s + span });
+          }
+
+          const m = p?.motherId ? peopleMap.get(p.motherId) : null;
+          if (m && !visited.has(m.id)) {
+            visited.add(m.id);
+            nextLayer.push({ person: m, s: node.s + span, e: node.e });
+          }
         }
+
+        if (nextLayer.length === 0) break;
+        layers.push(nextLayer);
+      }
+
+      // Compute ring dimensions so all rendered generations fit inside the viewBox
+      const totalRings = Math.max(1, layers.length);
+      const cx = 460;
+      const cy = 435;
+      const maxR = 395;
+      const centerR = totalRings > 10 ? 48 : (totalRings > 6 ? 56 : 68);
+      const ringW = (maxR - centerR) / Math.max(1, totalRings - 1);
+
+      let html = `<circle cx="${cx}" cy="${cy}" r="${centerR}" fill="#2d5a43" stroke="#faf8f4" stroke-width="2" class="fan-wedge" data-id="${escapeHtml(root.id)}" />`;
+      const rootFs = centerR < 52 ? 10 : (centerR < 60 ? 11 : 13);
+      html += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="${rootFs}" font-weight="700" pointer-events="none">${escapeHtml(root.name.split(' ').slice(0, 2).join(' '))}</text>`;
+      html += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#e6efe9" font-size="${Math.max(8, rootFs - 3)}" pointer-events="none">${escapeHtml(getLifespan(root))}</text>`;
+
+      for (let g = 1; g < layers.length; g++) {
+        const layer = layers[g];
         const rIn = centerR + (g - 1) * ringW;
         const rOut = rIn + ringW;
-        const span = 180 / next.length;
 
-        next.forEach((p, i) => {
-          const s = 180 + i * span;
-          const e = s + span;
+        for (const node of layer) {
+          const p = node.person;
+          const s = node.s;
+          const e = node.e;
           const mid = (s + e) / 2;
-          const fill = p ? (p.sex === 'F' ? '#f7f1e3' : '#eaf1ed') : '#f3efe6';
-          html += `<path d="${arcPath(cx, cy, rIn, rOut, s, e)}" fill="${fill}" class="fan-wedge" data-id="${p ? escapeHtml(p.id) : ''}" />`;
-          if (p) {
+          const wedgeDeg = e - s;
+          const fill = p.sex === 'F' ? '#f7f1e3' : '#eaf1ed';
+
+          html += `<path d="${arcPath(cx, cy, rIn, rOut, s, e)}" fill="${fill}" class="fan-wedge" data-id="${escapeHtml(p.id)}" />`;
+
+          // Render text only when the wedge has enough arc/radial space to stay legible
+          if (wedgeDeg >= 3.5 && ringW >= 18) {
             const [tx, ty] = polar(cx, cy, (rIn + rOut) / 2, mid);
             const rot = mid > 270 ? mid - 360 : mid - 180;
-            const fs = g >= 4 ? 9 : g === 3 ? 10 : 12;
-            const label = p.name.length > 18 ? p.name.slice(0, 17) + '…' : p.name;
+            const fs = Math.max(6.5, Math.min(12, ringW * 0.28, wedgeDeg * 0.65));
+            const maxChars = Math.max(4, Math.floor((ringW / fs) * 1.15));
+            const label = p.name.length > maxChars ? p.name.slice(0, maxChars - 1) + '…' : p.name;
+
             html += `<g transform="translate(${tx},${ty}) rotate(${rot})" pointer-events="none">
-              <text text-anchor="middle" y="-2" font-size="${fs}" font-weight="600" fill="#26231f">${escapeHtml(label)}</text>
-              <text text-anchor="middle" y="${fs}" font-size="${Math.max(8, fs - 2)}" fill="#5c564e">${escapeHtml(getLifespan(p))}</text>
+              <text text-anchor="middle" y="${ringW >= 32 ? -2 : 2}" font-size="${fs.toFixed(1)}" font-weight="600" fill="#26231f">${escapeHtml(label)}</text>
+              ${ringW >= 32 && wedgeDeg >= 8 ? `<text text-anchor="middle" y="${fs.toFixed(1)}" font-size="${Math.max(6, fs - 2).toFixed(1)}" fill="#5c564e">${escapeHtml(getLifespan(p))}</text>` : ''}
             </g>`;
           }
-        });
-        gen = next;
+        }
       }
 
       svg.innerHTML = html;
@@ -3547,4 +3594,4 @@ Ancestor:
     });
   </script>
 </body>
-</html
+</html>
