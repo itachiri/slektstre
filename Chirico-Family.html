@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chirico Family Heritage</title>
-  <!-- Leaflet CSS for interactive OpenStreetMap view -->
+  <!-- Leaflet CSS for interactive Map View -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* =========================================================================
@@ -165,6 +165,11 @@
 
     .btn:hover {
       background: var(--surface-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -993,7 +998,7 @@
     }
 
     /* =========================================================================
-       9. DETAILS / PROFILE & GEMINI RESEARCH
+       9. DETAILS / PROFILE & GEMINI PROXY RESEARCH
        ========================================================================= */
     .profile-hero {
       background: var(--surface);
@@ -1034,6 +1039,10 @@
       color: var(--forest);
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     .timeline-list {
@@ -1208,8 +1217,8 @@
   </style>
 </head>
 <body>
-  <!-- Hidden GEDCOM File Input (broad accept so mobile & OS pickers allow .ged files) -->
-  <input id="ged-file-input" type="file" accept=".ged,.txt,*/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+  <!-- Hidden GEDCOM File Input (no accept filter so .ged files are never greyed out) -->
+  <input id="ged-file-input" type="file" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
 
   <!-- Sticky Navigation Bar -->
   <header class="app-header">
@@ -1245,7 +1254,7 @@
         </button>
       </nav>
 
-      <button type="button" id="import-ged-btn" class="btn btn-primary">Import .ged File</button>
+      <label for="ged-file-input" id="import-ged-btn" class="btn btn-primary" role="button" tabindex="0">Import .ged File</label>
     </div>
   </header>
 
@@ -1389,13 +1398,18 @@
     </section>
   </main>
 
-  <!-- Leaflet JS for interactive OpenStreetMap view -->
+  <!-- Leaflet JS for interactive Map View -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     /*************************************************************************
-     * 1. CONSTANTS & BUILT-IN 4-GENERATION SAMPLE DATA
+     * 1. CONSTANTS, PROXY CONFIG & BUILT-IN 4-GENERATION SAMPLE DATA
      *************************************************************************/
-    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    const proxyConfig = {
+      model: null,
+      fallbackModel: 'gemini-3.5-flash-lite',
+      thinkingLevel: null,
+      timeoutMs: 19000
+    };
 
     const SAMPLE_GEDCOM = [
       '0 @I1@ INDI', '1 NAME Italo D. /Chirico/', '1 SEX M', '1 OCCU Software Architect',
@@ -1866,15 +1880,11 @@
       if (isSample) {
         banner.classList.add('is-warning');
         textEl.innerHTML = `Showing built-in sample data (${count} people). Import your <strong>.ged</strong> file to explore your full family tree.`;
-        actionsEl.innerHTML = `<button type="button" class="btn btn-primary" id="banner-import-btn">Import .ged File</button>`;
-        const btn = document.getElementById('banner-import-btn');
-        if (btn) btn.addEventListener('click', () => document.getElementById('ged-file-input').click());
+        actionsEl.innerHTML = `<label for="ged-file-input" class="btn btn-primary" id="banner-import-btn" role="button" tabindex="0">Import .ged File</label>`;
       } else {
         banner.classList.remove('is-warning');
         textEl.innerHTML = `<strong>Loaded:</strong> ${escapeHtml(fileName)} (${count.toLocaleString()} individuals)`;
-        actionsEl.innerHTML = `<button type="button" class="btn" id="banner-change-btn">Change File</button>`;
-        const btn = document.getElementById('banner-change-btn');
-        if (btn) btn.addEventListener('click', () => document.getElementById('ged-file-input').click());
+        actionsEl.innerHTML = `<label for="ged-file-input" class="btn" id="banner-change-btn" role="button" tabindex="0">Change File</label>`;
       }
     }
 
@@ -2374,7 +2384,6 @@
 
       const canonicalParts = [];
       for (const rawPart of rawParts) {
-        // Strip historical/administrative qualifiers and diacritics for alias lookup
         let cleaned = stripDiacritics(rawPart)
           .toLowerCase()
           .replace(/\b(comune\s+di|provincia\s+di|municipio\s+de|departamento\s+de)\b/g, ' ')
@@ -2513,7 +2522,7 @@
           return;
         }
 
-        // Strict county guard: never fall back to a hit outside the expected Norwegian county
+        // Strict county guard: never plot a hit outside the expected Norwegian county
         if (expectedCounty) {
           const countyHits = hits.filter(hit =>
             (hit.fylker || []).some(f =>
@@ -2659,7 +2668,7 @@
       layer.on('tileerror', () => {
         if (!switchedToFallback) {
           switchedToFallback = true;
-          console.warn('Kartverket primary tile endpoint failed; switching to fallback URL.');
+          console.warn('Kartverket primary tile endpoint failed; switching to topraster fallback.');
           layer.setUrl(KARTVERKET_FALLBACK_URL);
         }
       });
@@ -2728,7 +2737,7 @@
           'Esri Topo (Global)': esriTopoLayer,
           'OpenStreetMap': osmLayer,
           'OpenTopoMap (Italy / Terrain)': openTopoLayer,
-          'Satellite (Esri Imagery)': esriSatelliteLayer
+          'Satellite (Esri World Imagery)': esriSatelliteLayer
         };
 
         const overlays = {
@@ -2937,8 +2946,26 @@
     }
 
     /*************************************************************************
-     * 9. DETAILS / PROFILE & GEMINI 3.5 FLASH LITE RESEARCH
+     * 9. DETAILS / PROFILE & CLOUDFLARE WORKER GEMINI PROXY RESEARCH
      *************************************************************************/
+    async function loadProxyConfig() {
+      try {
+        const res = await fetch('/api/config', { method: 'GET' });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg && typeof cfg === 'object') {
+          if (cfg.model) proxyConfig.model = cfg.model;
+          if (cfg.fallbackModel) proxyConfig.fallbackModel = cfg.fallbackModel;
+          if (cfg.thinkingLevel) proxyConfig.thinkingLevel = cfg.thinkingLevel;
+          if (Number.isFinite(cfg.timeoutMs) && cfg.timeoutMs > 0) {
+            proxyConfig.timeoutMs = cfg.timeoutMs;
+          }
+        }
+      } catch (_) {
+        // Offline / preview mode: keep graceful default fallbackModel
+      }
+    }
+
     function renderDetailsView(personId) {
       const container = document.getElementById('details-container');
       const p = peopleMap.get(personId) || peopleMap.get(rootId);
@@ -3001,7 +3028,6 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn" id="details-center-btn">Center Tree Here</button>
             <button type="button" class="btn btn-gold" id="gemini-search-btn">Search with Gemini</button>
-            <button type="button" class="btn" id="gemini-reset-key-btn">Reset API Key</button>
           </div>
         </div>
 
@@ -3049,7 +3075,7 @@
             : `<p style="color:var(--muted);margin:0;font-style:italic;">No notes recorded in GEDCOM for this person.</p>`}
         </div>
 
-        <div id="gemini-results">${cached ? renderGeminiPanel(p, cached) : ''}</div>
+        <div id="gemini-results">${cached ? renderGeminiPanel(p, cached.data, cached.modelUsed) : ''}</div>
       `;
 
       container.querySelectorAll('.family-chip').forEach(btn => {
@@ -3069,43 +3095,9 @@
       ].filter(Boolean).join(' | ');
 
       document.getElementById('gemini-search-btn').addEventListener('click', () => searchWithGemini(p, famSummary));
-      document.getElementById('gemini-reset-key-btn').addEventListener('click', () => {
-        localStorage.removeItem('gemini_api_key');
-        promptForGeminiKeyInline(() => searchWithGemini(p, famSummary));
-      });
     }
 
-    function promptForGeminiKeyInline(onSaved) {
-      const resultsEl = document.getElementById('gemini-results');
-      if (!resultsEl) return;
-      resultsEl.innerHTML = `
-        <div class="gemini-panel">
-          <label for="gemini-key-input" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">
-            Enter your Google Gemini API key
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="gemini-key-input" type="password" placeholder="AIza..." autocomplete="off" class="text-input" style="flex:1;min-width:200px;" />
-            <button id="gemini-key-save-btn" type="button" class="btn btn-primary">Save &amp; Search</button>
-          </div>
-          <p style="margin:6px 0 0;font-size:12px;color:var(--muted);">
-            Saved locally in this browser only. Get a free key in <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--forest);">Google AI Studio</a>.
-          </p>
-        </div>
-      `;
-      const input = document.getElementById('gemini-key-input');
-      const saveBtn = document.getElementById('gemini-key-save-btn');
-      input.focus();
-      const submit = () => {
-        const val = input.value.trim();
-        if (!val) return;
-        localStorage.setItem('gemini_api_key', val);
-        if (typeof onSaved === 'function') onSaved(val);
-      };
-      saveBtn.addEventListener('click', submit);
-      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-    }
-
-    function renderGeminiPanel(p, data) {
+    function renderGeminiPanel(p, data, modelUsed = '') {
       const fields = [
         ['name', 'Full Name'],
         ['birthDate', 'Birth Date'],
@@ -3127,7 +3119,11 @@
 
       return `
         <div class="gemini-panel">
-          <h3 class="section-title" style="color:#7c5f27;">Gemini Research Findings ${data.confidence ? `<span class="badge badge-gold">${escapeHtml(data.confidence)}</span>` : ''}</h3>
+          <h3 class="section-title" style="color:#7c5f27;">
+            Gemini Research Findings
+            ${data.confidence ? `<span class="badge badge-gold">${escapeHtml(data.confidence)}</span>` : ''}
+            ${modelUsed ? `<span class="badge">${escapeHtml(modelUsed)}</span>` : ''}
+          </h3>
           <p style="margin:0 0 10px;font-size:0.86rem;">${escapeHtml(data.historicalContext || 'Research complete.')}</p>
           ${Array.isArray(data.archivalSuggestions) && data.archivalSuggestions.length ? `<p style="margin:0 0 10px;font-size:0.8rem;color:var(--muted);"><strong>Archives to check:</strong> ${escapeHtml(data.archivalSuggestions.join(', '))}</p>` : ''}
           ${data.notes ? `<p style="margin:0 0 10px;font-size:0.8rem;color:var(--muted);"><strong>Notes:</strong> ${escapeHtml(data.notes)}</p>` : ''}
@@ -3144,19 +3140,16 @@
     async function searchWithGemini(person, immediateFamilySummary = '') {
       const resultsEl = document.getElementById('gemini-results');
       const btn = document.getElementById('gemini-search-btn');
-      const apiKey = localStorage.getItem('gemini_api_key');
-
-      if (!apiKey) {
-        promptForGeminiKeyInline(() => searchWithGemini(person, immediateFamilySummary));
-        return;
-      }
 
       if (btn) { btn.disabled = true; btn.textContent = 'Searching with Gemini…'; }
       if (resultsEl) {
-        resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Researching historical records and context…</div>`;
+        resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Researching historical records via proxy…</div>`;
       }
 
-      const prompt = `Research this historical ancestor using Google Search and return ONLY a valid JSON object:
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Research this historical ancestor using Google Search and return ONLY a valid JSON object:
 {
   "name": "string",
   "birthDate": "string or null",
@@ -3174,29 +3167,53 @@ Ancestor:
 - Birth: ${person.birthDate || 'Unknown'} in ${person.birthPlace || 'Unknown'}
 - Death: ${person.deathDate || 'Unknown'} in ${person.deathPlace || 'Unknown'}
 - Occupation: ${person.occupation || 'Unknown'}
-- Family: ${immediateFamilySummary || 'None'}`;
+- Family: ${immediateFamilySummary || 'None'}`
+          }]
+        }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.2 }
+      };
 
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(url, {
+      const callProxy = async (url) => {
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.2 }
-          })
+          body: JSON.stringify(payload)
         });
+        const modelHeader = res.headers.get('X-Gemini-Model') || '';
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          const msg = errBody?.error?.message || errBody?.error || `HTTP ${res.status}`;
+          const err = new Error(msg);
+          err.status = res.status;
+          err.modelHeader = modelHeader;
+          throw err;
+        }
+        const data = await res.json();
+        return { data, modelUsed: modelHeader || proxyConfig.model || proxyConfig.fallbackModel };
+      };
 
-        if (!response.ok) {
-          const errBody = await response.json().catch(() => ({}));
-          const msg = errBody?.error?.message || `HTTP ${response.status}`;
-          if (response.status === 400 || response.status === 403) localStorage.removeItem('gemini_api_key');
-          throw new Error(msg);
+      try {
+        let result;
+        try {
+          result = await callProxy('/api/gemini');
+        } catch (primaryErr) {
+          const shouldRetryFallback =
+            primaryErr.status === 504 ||
+            primaryErr.status >= 500 ||
+            primaryErr.status === 429;
+          if (shouldRetryFallback && proxyConfig.fallbackModel) {
+            if (resultsEl) {
+              resultsEl.innerHTML = `<div class="gemini-panel" style="color:var(--muted);">Primary model unavailable — retrying with <strong>${escapeHtml(proxyConfig.fallbackModel)}</strong>…</div>`;
+            }
+            const fallbackUrl = `/api/gemini?model=${encodeURIComponent(proxyConfig.fallbackModel)}`;
+            result = await callProxy(fallbackUrl);
+          } else {
+            throw primaryErr;
+          }
         }
 
-        const data = await response.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.map(pt => pt.text || '').join('\n') || '';
+        const rawText = result.data?.candidates?.[0]?.content?.parts?.map(pt => pt.text || '').join('\n') || '';
         const fenced = rawText.match(/\`\`\`(?:json)?\s*([\s\S]*?)\`\`\`/i);
         const startIdx = rawText.indexOf('{');
         const endIdx = rawText.lastIndexOf('}');
@@ -3206,10 +3223,12 @@ Ancestor:
 
         if (!jsonString) throw new Error('Gemini did not return valid JSON.');
         const parsed = JSON.parse(jsonString);
-        geminiCache.set(person.id, parsed);
-        if (resultsEl) resultsEl.innerHTML = renderGeminiPanel(person, parsed);
+        const modelUsed = result.modelUsed || proxyConfig.fallbackModel;
+
+        geminiCache.set(person.id, { data: parsed, modelUsed });
+        if (resultsEl) resultsEl.innerHTML = renderGeminiPanel(person, parsed, modelUsed);
       } catch (err) {
-        console.error('Gemini Search error:', err);
+        console.error('Gemini proxy search error:', err);
         if (resultsEl) {
           resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed:</strong> ${escapeHtml(err.message)}</div>`;
         }
@@ -3223,11 +3242,6 @@ Ancestor:
      *************************************************************************/
     function initApp() {
       const fileInput = document.getElementById('ged-file-input');
-      const importBtn = document.getElementById('import-ged-btn');
-
-      if (importBtn && fileInput) {
-        importBtn.addEventListener('click', () => fileInput.click());
-      }
 
       if (fileInput) {
         fileInput.addEventListener('change', (e) => {
@@ -3337,6 +3351,7 @@ Ancestor:
 
       document.getElementById('index-search').addEventListener('input', renderPeopleIndex);
 
+      loadProxyConfig();
       parseAndLoadGedcom(SAMPLE_GEDCOM, 'Sample Data', true);
     }
 
