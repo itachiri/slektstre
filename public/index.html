@@ -203,6 +203,76 @@
       border-color: #9f7c3c;
     }
 
+    .pwa-install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      margin-left: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      color: #7c5f27;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .pwa-install-btn:hover {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .pwa-install-btn[hidden] {
+      display: none;
+    }
+
+    /* iOS Install Guidance Modal */
+    .pwa-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(38, 35, 31, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pwa-modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .pwa-modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+      color: var(--ink);
+    }
+
+    .pwa-modal h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--forest);
+    }
+
+    .pwa-modal p {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
     /* =========================================================================
        3. STATUS BANNER & LOADING SPINNER
        ========================================================================= */
@@ -1236,7 +1306,7 @@
         <div class="brand-crest" aria-hidden="true">C</div>
         <div>
           <h1 class="brand-title">Chirico Family Heritage</h1>
-          <div class="brand-sub"><span id="brand-sub">Archival Genealogy Explorer</span> · <span id="app-version" style="font-size: 0.72rem; opacity: 0.65;">v2027.01.02-1504</span></div>
+          <div class="brand-sub"><span id="brand-sub">Archival Genealogy Explorer</span> · <span id="app-version" style="font-size: 0.72rem; opacity: 0.65;">v2027.01.02-1504</span><button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>Install App</button></div>
         </div>
       </div>
 
@@ -3399,6 +3469,82 @@ Ancestor:
         });
       });
     }
+
+    // =========================================================================
+    // PWA INSTALL BUTTON & iOS/SAFARI GUIDANCE
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    const pwaInstallBtn = document.getElementById('pwa-install-btn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIosSafari = /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
+      /safari/i.test(window.navigator.userAgent) &&
+      !/crios|fxios|edgios|opios/i.test(window.navigator.userAgent);
+
+    function showIosInstallModal() {
+      let backdrop = document.getElementById('pwa-ios-modal');
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'pwa-ios-modal';
+        backdrop.className = 'pwa-modal-backdrop';
+        backdrop.setAttribute('role', 'dialog');
+        backdrop.setAttribute('aria-modal', 'true');
+        backdrop.setAttribute('aria-labelledby', 'pwa-ios-modal-title');
+        backdrop.innerHTML = `
+          <div class="pwa-modal">
+            <h3 id="pwa-ios-modal-title">Install Chirico Family Heritage</h3>
+            <p>To install this app on your iPhone or iPad, tap the <strong>Share</strong> button in Safari and select <strong>"Add to Home Screen"</strong>.</p>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" id="pwa-ios-modal-close">Got it</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(backdrop);
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.hidden = true;
+        });
+        backdrop.querySelector('#pwa-ios-modal-close').addEventListener('click', () => {
+          backdrop.hidden = true;
+        });
+      }
+      backdrop.hidden = false;
+    }
+
+    // Show the button on iOS/Safari when not already installed
+    if (pwaInstallBtn && isIosSafari && !isStandalone) {
+      pwaInstallBtn.hidden = false;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (pwaInstallBtn && !isStandalone) {
+        pwaInstallBtn.hidden = false;
+      }
+    });
+
+    if (pwaInstallBtn) {
+      pwaInstallBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          console.log('PWA install outcome:', outcome);
+          deferredInstallPrompt = null;
+          if (outcome === 'accepted') {
+            pwaInstallBtn.hidden = true;
+          }
+        } else if (isIosSafari && !isStandalone) {
+          showIosInstallModal();
+        }
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      console.log('PWA installed successfully.');
+      deferredInstallPrompt = null;
+      if (pwaInstallBtn) {
+        pwaInstallBtn.hidden = true;
+      }
+    });
   </script>
 </body>
-</html>
+</html
