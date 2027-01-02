@@ -1293,6 +1293,106 @@
     .compare-diff {
       background: var(--gold-soft);
     }
+
+    /* 5 Longest Ancestral Strands */
+    .strands-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .strand-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .strand-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .strand-header strong {
+      color: var(--forest);
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+    }
+
+    .strand-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .strand-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .strand-step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      cursor: pointer;
+      max-width: 260px;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .strand-step-btn:hover {
+      border-color: var(--forest);
+      background: var(--forest-soft);
+      box-shadow: 0 1px 4px rgba(45, 90, 67, 0.14);
+    }
+
+    .strand-step-btn.is-start {
+      background: var(--forest-soft);
+      border-color: var(--forest);
+    }
+
+    .strand-step-name {
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .strand-step-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 238px;
+    }
+
+    .strand-arrow {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.9rem;
+      user-select: none;
+    }
   </style>
 </head>
 <body>
@@ -1332,8 +1432,6 @@
           Details
         </button>
       </nav>
-
-      <label for="ged-file-input" id="import-ged-btn" class="btn btn-primary" role="button" tabindex="0">Import .ged File</label>
     </div>
   </header>
 
@@ -3093,6 +3191,110 @@
       }
     }
 
+    function formatStrandPersonMeta(p) {
+      if (!p) return '';
+      const birthYr = extractYear(p.birthDate);
+      const deathYr = extractYear(p.deathDate);
+      const yearPart = birthYr
+        ? String(birthYr)
+        : (deathYr ? `d. ${deathYr}` : getLifespan(p));
+      const locPart = (p.birthPlace || p.deathPlace || '').trim();
+      return locPart ? `${yearPart} · ${locPart}` : yearPart;
+    }
+
+    function computeLongestStrands(startPersonId, limit = 5) {
+      const startPerson = peopleMap.get(startPersonId);
+      if (!startPerson) return [];
+
+      const paths = [];
+      const MAX_DEPTH = 40;
+
+      function dfs(currentId, pathIds, visited) {
+        const person = peopleMap.get(currentId);
+        if (!person) return;
+
+        const parents = getParentEntries(person, 'both')
+          .map(pe => pe.id)
+          .filter(id => peopleMap.has(id) && !visited.has(id));
+
+        if (parents.length === 0 || pathIds.length >= MAX_DEPTH) {
+          if (pathIds.length > 1) {
+            paths.push(pathIds.slice());
+          }
+          return;
+        }
+
+        // Deduplicate parent IDs in case a person is linked in multiple ways
+        const seenParents = new Set();
+        for (const pid of parents) {
+          if (seenParents.has(pid)) continue;
+          seenParents.add(pid);
+          visited.add(pid);
+          pathIds.push(pid);
+          dfs(pid, pathIds, visited);
+          pathIds.pop();
+          visited.delete(pid);
+        }
+      }
+
+      const initialVisited = new Set([startPersonId]);
+      dfs(startPersonId, [startPersonId], initialVisited);
+
+      const getEarliestYear = (path) => {
+        let minYr = Infinity;
+        for (const id of path) {
+          const p = peopleMap.get(id);
+          if (!p) continue;
+          const by = extractYear(p.birthDate);
+          const dy = extractYear(p.deathDate);
+          if (by !== null && by < minYr) minYr = by;
+          else if (dy !== null && dy < minYr) minYr = dy;
+        }
+        return minYr;
+      };
+
+      paths.sort((a, b) => {
+        if (b.length !== a.length) return b.length - a.length;
+        return getEarliestYear(a) - getEarliestYear(b);
+      });
+
+      // Keep distinct terminal ancestors first for variety, then fill remaining slots
+      const selected = [];
+      const seenTerminals = new Set();
+      for (const path of paths) {
+        const termId = path[path.length - 1];
+        if (!seenTerminals.has(termId)) {
+          seenTerminals.add(termId);
+          selected.push(path);
+          if (selected.length >= limit) break;
+        }
+      }
+      if (selected.length < limit) {
+        const selectedKeys = new Set(selected.map(p => p.join('>')));
+        for (const path of paths) {
+          const key = path.join('>');
+          if (!selectedKeys.has(key)) {
+            selectedKeys.add(key);
+            selected.push(path);
+            if (selected.length >= limit) break;
+          }
+        }
+      }
+
+      return selected.map((ids, idx) => {
+        const people = ids.map(id => peopleMap.get(id)).filter(Boolean);
+        const earliest = people[people.length - 1];
+        const earliestYr = getEarliestYear(ids);
+        return {
+          rank: idx + 1,
+          generations: people.length,
+          earliestName: earliest ? earliest.name : 'Unknown',
+          earliestYear: Number.isFinite(earliestYr) ? earliestYr : null,
+          people
+        };
+      });
+    }
+
     function renderDetailsView(personId) {
       const container = document.getElementById('details-container');
       const p = peopleMap.get(personId) || peopleMap.get(rootId);
@@ -3142,6 +3344,7 @@
 
       const allNotes = (p.notes || []).map(n => String(n || '').trim()).filter(Boolean);
       const cached = geminiCache.get(p.id);
+      const longestStrands = computeLongestStrands(p.id, 5);
 
       container.innerHTML = `
         <div class="profile-hero">
@@ -3194,6 +3397,31 @@
         </div>
 
         <div class="card" style="margin-top:16px;">
+          <h3 class="section-title">5 Longest Strands <span class="badge">${longestStrands.length}</span></h3>
+          ${longestStrands.length
+            ? `<div class="strands-list">${longestStrands.map(strand => `
+                <div class="strand-card">
+                  <div class="strand-header">
+                    <span><strong>#${strand.rank}</strong> · Earliest: ${escapeHtml(strand.earliestName)}${strand.earliestYear ? ` (${strand.earliestYear})` : ''}</span>
+                    <span class="badge badge-gold">${strand.generations} generation${strand.generations === 1 ? '' : 's'}</span>
+                  </div>
+                  <div class="strand-chain">
+                    ${strand.people.map((mp, i) => `
+                      <div class="strand-step">
+                        ${i > 0 ? `<span class="strand-arrow" aria-hidden="true">→</span>` : ''}
+                        <button type="button" class="strand-step-btn${i === 0 ? ' is-start' : ''}" data-id="${escapeHtml(mp.id)}" title="Open details for ${escapeHtml(mp.name)}">
+                          <span class="strand-step-name">${escapeHtml(mp.name)}</span>
+                          <span class="strand-step-meta">${escapeHtml(formatStrandPersonMeta(mp))}</span>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}</div>`
+            : `<p style="color:var(--muted);margin:0;font-style:italic;">No recorded parents yet — add parents in your GEDCOM file to trace ancestral strands from ${escapeHtml(p.name)}.</p>`}
+        </div>
+
+        <div class="card" style="margin-top:16px;">
           <h3 class="section-title">Notes <span class="badge">${allNotes.length}</span></h3>
           ${allNotes.length
             ? `<div class="notes-list">${allNotes.map(n => {
@@ -3206,6 +3434,10 @@
       `;
 
       container.querySelectorAll('.family-chip').forEach(btn => {
+        btn.addEventListener('click', () => renderDetailsView(btn.dataset.id));
+      });
+
+      container.querySelectorAll('.strand-step-btn').forEach(btn => {
         btn.addEventListener('click', () => renderDetailsView(btn.dataset.id));
       });
 
