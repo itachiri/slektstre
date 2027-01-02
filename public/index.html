@@ -1262,7 +1262,7 @@
     }
 
     .gemini-panel {
-      margin-top: 16px;
+      margin: 0 0 16px;
       background: var(--surface);
       border: 1px solid rgba(184, 146, 74, 0.65);
       border-radius: var(--radius-md);
@@ -3158,6 +3158,8 @@
           </div>
         </div>
 
+        <div id="gemini-results">${cached ? renderGeminiPanel(p, cached.data, cached.modelUsed) : ''}</div>
+
         <div class="profile-grid">
           <div class="card">
             <h3 class="section-title">Life Timeline</h3>
@@ -3201,8 +3203,6 @@
               }).join('')}</div>`
             : `<p style="color:var(--muted);margin:0;font-style:italic;">No notes recorded in GEDCOM for this person.</p>`}
         </div>
-
-        <div id="gemini-results">${cached ? renderGeminiPanel(p, cached.data, cached.modelUsed) : ''}</div>
       `;
 
       container.querySelectorAll('.family-chip').forEach(btn => {
@@ -3357,7 +3357,11 @@ Ancestor:
       } catch (err) {
         console.error('Gemini proxy search error:', err);
         if (resultsEl) {
-          resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed:</strong> ${escapeHtml(err.message)}</div>`;
+          const meta = [
+            err.status ? `HTTP ${err.status}` : '',
+            err.modelHeader ? `model: ${err.modelHeader}` : ''
+          ].filter(Boolean).join(', ');
+          resultsEl.innerHTML = `<div class="gemini-panel" style="border-color:var(--danger);color:var(--danger);"><strong>Search failed${meta ? ` (${escapeHtml(meta)})` : ''}:</strong> ${escapeHtml(err.message)}</div>`;
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Search with Gemini'; }
