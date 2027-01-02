@@ -190,7 +190,7 @@
     }
 
     /* =========================================================================
-       3. STATUS BANNER
+       3. STATUS BANNER & LOADING SPINNER
        ========================================================================= */
     .status-banner-wrap {
       max-width: 1400px;
@@ -236,6 +236,22 @@
 
     #gedcom-status-banner.is-warning .status-dot {
       background: var(--gold);
+    }
+
+    .init-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(45, 90, 67, 0.22);
+      border-top-color: var(--forest);
+      animation: init-spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes init-spin {
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* =========================================================================
@@ -436,7 +452,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Green + / - circular expand button */
     .ped-expand-btn {
       position: absolute;
       right: -11px;
@@ -469,7 +484,6 @@
       background: var(--muted);
     }
 
-    /* Pure CSS orthogonal gold-brown connector lines */
     .ped-parents {
       display: flex;
       flex-direction: column;
@@ -513,7 +527,6 @@
       background: var(--gold);
     }
 
-    /* Dashed connector lines for adoptive / foster parent branches */
     .ped-branch.is-adopted::before,
     .ped-branch.is-foster::before {
       height: 0;
@@ -542,7 +555,6 @@
       display: none;
     }
 
-    /* Subtle pedigree relationship badge on tree cards */
     .ped-rel-badge {
       display: inline-block;
       margin-top: 3px;
@@ -590,24 +602,6 @@
       color: #ffffff;
     }
 
-    .timeline-item.is-adoption {
-      border-left: 3px solid var(--gold);
-      background: var(--gold-soft);
-    }
-
-    .timeline-item.is-adoption::before {
-      background: var(--gold);
-    }
-
-    .ped-branch:last-child:not(:first-child)::after {
-      top: -4px;
-      bottom: 50%;
-    }
-
-    .ped-branch:only-child::after {
-      display: none;
-    }
-
     /* =========================================================================
        6. FAN CHART VIEW
        ========================================================================= */
@@ -638,7 +632,7 @@
     }
 
     /* =========================================================================
-       7. MAP VIEW (Leaflet + Numbered Circle Markers + Multi-Year & Type Filters)
+       7. MAP VIEW (Leaflet + Dual-Handle Year Slider + Zoom-Responsive Dots)
        ========================================================================= */
     .map-filters-card {
       background: var(--surface);
@@ -656,7 +650,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .map-filter-label {
@@ -700,15 +694,94 @@
       border-color: var(--gold);
     }
 
-    .year-chips-scroll {
+    .year-slider-wrap {
       display: flex;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      gap: 5px;
-      padding: 4px 2px 6px;
-      -webkit-overflow-scrolling: touch;
+      flex-direction: column;
+      gap: 4px;
       flex: 1;
-      min-width: 180px;
+      min-width: 240px;
+    }
+
+    .year-slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .year-slider-display {
+      font-weight: 700;
+      color: var(--forest);
+      font-size: 0.8rem;
+    }
+
+    .dual-range-container {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .dual-range-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      z-index: 1;
+    }
+
+    .dual-range-fill {
+      position: absolute;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--gold);
+      z-index: 2;
+    }
+
+    .dual-range-input {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      margin: 0;
+      background: transparent;
+      pointer-events: none;
+      -webkit-appearance: none;
+      appearance: none;
+      z-index: 3;
+    }
+
+    .dual-range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--forest);
+      border: 2px solid var(--bg-paper);
+      box-shadow: 0 1px 4px rgba(38, 35, 31, 0.3);
+      cursor: pointer;
+    }
+
+    .dual-range-input::-moz-range-thumb {
+      pointer-events: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--forest);
+      border: 2px solid var(--bg-paper);
+      box-shadow: 0 1px 4px rgba(38, 35, 31, 0.3);
+      cursor: pointer;
+    }
+
+    .year-slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
     }
 
     .map-canvas-wrap {
@@ -751,7 +824,7 @@
       border-radius: 50%;
       background: var(--forest);
       color: var(--bg-paper);
-      border: 2.5px solid var(--bg-paper);
+      border: 2px solid var(--bg-paper);
       font-family: var(--font-sans);
       font-weight: 700;
       box-shadow: 0 2px 8px rgba(38, 35, 31, 0.32);
@@ -989,6 +1062,7 @@
       padding: 9px 12px;
       background: var(--bg-paper);
       border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
       border-radius: var(--radius-sm);
       font-size: 0.83rem;
     }
@@ -996,7 +1070,7 @@
     .timeline-item::before {
       content: "";
       position: absolute;
-      left: -20px;
+      left: -21px;
       top: 13px;
       width: 10px;
       height: 10px;
@@ -1004,6 +1078,15 @@
       background: var(--forest);
       border: 2px solid var(--bg-paper);
       box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .timeline-item.is-adoption {
+      border-left: 3px solid var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .timeline-item.is-adoption::before {
+      background: var(--gold);
     }
 
     .timeline-head {
@@ -1068,15 +1151,6 @@
       margin-bottom: 4px;
     }
 
-    .timeline-item {
-      padding: 8px 10px;
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--gold);
-      border-radius: var(--radius-sm);
-      font-size: 0.83rem;
-    }
-
     .family-badges {
       display: flex;
       flex-wrap: wrap;
@@ -1134,8 +1208,8 @@
   </style>
 </head>
 <body>
-  <!-- Hidden GEDCOM File Input (no accept filter so .ged files are never greyed out) -->
-  <input id="ged-file-input" type="file" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+  <!-- Hidden GEDCOM File Input (broad accept so mobile & OS pickers allow .ged files) -->
+  <input id="ged-file-input" type="file" accept=".ged,.txt,*/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
 
   <!-- Sticky Navigation Bar -->
   <header class="app-header">
@@ -1171,7 +1245,7 @@
         </button>
       </nav>
 
-      <label for="ged-file-input" id="import-ged-btn" class="btn btn-primary" role="button" tabindex="0">Import .ged File</label>
+      <button type="button" id="import-ged-btn" class="btn btn-primary">Import .ged File</button>
     </div>
   </header>
 
@@ -1179,7 +1253,8 @@
   <div class="status-banner-wrap">
     <div id="gedcom-status-banner" class="is-warning" role="status" aria-live="polite">
       <div class="status-msg">
-        <span class="status-dot" aria-hidden="true"></span>
+        <span class="init-spinner" id="init-spinner" aria-hidden="true"></span>
+        <span class="status-dot" id="status-dot" aria-hidden="true" style="display:none;"></span>
         <span id="gedcom-status-text">Initializing Chirico Family Heritage…</span>
       </div>
       <div id="gedcom-status-actions"></div>
@@ -1201,9 +1276,7 @@
             <button type="button" class="ped-mode-btn" data-ped-mode="adopted">Adoptive</button>
           </div>
         </div>
-        <span style="font-size:0.78rem;color:var(--muted);">Click green <strong>+</strong> to expand next level · Dashed line = Adoptive · Drag/swipe to pan</span>
-      </div>
-        <span style="font-size:0.78rem;color:var(--muted);">Click green <strong>+</strong> to expand next level · Drag/swipe to pan · Scroll/pinch to zoom</span>
+        <span style="font-size:0.78rem;color:var(--muted);">Click green <strong>+</strong> to expand next level · Dashed line = Adoptive · Drag/swipe to pan · Scroll/pinch to zoom</span>
       </div>
 
       <div id="tree-viewport" class="tree-viewport">
@@ -1252,9 +1325,22 @@
 
         <div class="map-filter-row">
           <span class="map-filter-label">Years:</span>
-          <button type="button" class="filter-chip gold-active active" id="map-years-all-btn">All Years</button>
-          <button type="button" class="filter-chip" id="map-years-clear-btn">Clear</button>
-          <div id="map-year-chips" class="year-chips-scroll" role="group" aria-label="Select one or more years"></div>
+          <button type="button" class="filter-chip gold-active" id="map-years-all-btn">All Years</button>
+          <div class="year-slider-wrap">
+            <div class="year-slider-header">
+              <span>Year Span: <span id="map-year-range-label" class="year-slider-display">1850 – Now</span></span>
+            </div>
+            <div class="dual-range-container">
+              <div class="dual-range-track"></div>
+              <div id="map-year-fill" class="dual-range-fill"></div>
+              <input id="map-year-min-slider" type="range" class="dual-range-input" min="1000" max="2027" value="1850" step="1" aria-label="Start year" />
+              <input id="map-year-max-slider" type="range" class="dual-range-input" min="1000" max="2027" value="2027" step="1" aria-label="End year" />
+            </div>
+            <div class="year-slider-bounds">
+              <span>1000</span>
+              <span>Now (2027)</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1333,6 +1419,8 @@
       '1 NOTE Relocated to Norway in the late 1970s while keeping strong ties to Puglia.',
       '1 FAMS @F1@', '1 FAMC @F2@', '2 PEDI birth',
       '1 FAMC @F8@', '2 PEDI adopted',
+
+      '0 @I3@ INDI', '1 NAME Rosalina /Buitrago/', '1 SEX F',
       '1 BIRT', '2 DATE 1955', '2 PLAC Aguadas, Caldas, Colombia',
       '2 NOTE Born in the coffee highlands of Caldas.',
       '1 RESI', '2 DATE 1980', '2 PLAC Sandnes, Rogaland, Norway',
@@ -1433,16 +1521,20 @@
     let focusId = '@I1@';
     let selectedId = '@I1@';
     let currentView = 'tree';
-    let pedTreeMode = 'both'; // 'both' | 'birth' | 'adopted'
+    let pedTreeMode = 'both';
     const expandedPedIds = new Set();
     const geminiCache = new Map();
     let treePanZoom = null;
 
     // Map View state
+    const MAP_YEAR_MIN_BOUND = 1000;
+    const MAP_YEAR_MAX_BOUND = 2027;
+    let mapYearMin = 1850;
+    let mapYearMax = MAP_YEAR_MAX_BOUND;
+    let mapShowAllYears = false;
     let leafletMap = null;
     let leafletMarkersLayer = null;
     const mapSelectedEventTypes = new Set(['ALL']);
-    const mapSelectedYears = new Set();
     let mapEvents = [];
 
     function escapeHtml(str) {
@@ -1454,7 +1546,7 @@
     }
 
     function extractYear(dateStr) {
-      const m = String(dateStr || '').match(/\b(1[4-9]\d{2}|20\d{2})\b/);
+      const m = String(dateStr || '').match(/\b(1\d{3}|20\d{2})\b/);
       return m ? parseInt(m[1], 10) : null;
     }
 
@@ -1511,7 +1603,6 @@
         if (current) current.lines.push(line);
       }
 
-      // Resolve top-level NOTE records with CONT / CONC continuations
       const resolvedNotes = new Map();
       for (const [id, rec] of notesMap.entries()) {
         let text = rec.text || '';
@@ -1556,7 +1647,6 @@
       };
 
       if (rawIndividuals.size === 0) {
-        console.warn('GEDCOM debug — first 5 lines:', lines.slice(0, 5));
         throw new Error('No individuals (INDI records) found in this file.');
       }
 
@@ -1579,8 +1669,7 @@
         let activeTag = null;
         let activeEvent = null;
         let activeFamcLink = null;
-        let activeNote = null;
-        let activeNoteTarget = null; // 'person' | 'event'
+        let activeNoteTarget = null;
         let currentResi = null;
 
         for (const l of rec.lines) {
@@ -1594,7 +1683,6 @@
             activeTag = tag;
             activeEvent = null;
             activeFamcLink = null;
-            activeNote = null;
             activeNoteTarget = null;
             currentResi = null;
 
@@ -1606,9 +1694,8 @@
               person.famcLinks.push(activeFamcLink);
             } else if (tag === 'FAMS') person.fams.push(val);
             else if (tag === 'NOTE') {
-              activeNote = resolveNoteRef(val);
               activeNoteTarget = 'person';
-              person.notes.push(activeNote);
+              person.notes.push(resolveNoteRef(val));
             } else if (TIMELINE_EVENT_TAGS.has(tag)) {
               activeEvent = {
                 type: tag,
@@ -1743,7 +1830,6 @@
           if (!cP.parentLinks.some(pl => pl.famId === fam.id)) {
             cP.parentLinks.push({ famId: fam.id, pedi, fatherId: husb, motherId: wife });
           }
-          // Keep primary biological fatherId/motherId for Fan Chart backwards compatibility
           if (pedi === 'birth' || (!cP.fatherId && !cP.motherId)) {
             if (husb && (!cP.fatherId || pedi === 'birth')) cP.fatherId = husb;
             if (wife && (!cP.motherId || pedi === 'birth')) cP.motherId = wife;
@@ -1758,30 +1844,37 @@
       focusId = rootId;
       selectedId = rootId;
       expandedPedIds.clear();
-      expandedPedIds.add(rootId); // Only root starts expanded so green + buttons show on parents
+      expandedPedIds.add(rootId);
 
       buildMapEventsIndex();
-      mapSelectedYears.clear();
-      renderMapYearChips();
-
+      syncMapYearSliderUI();
       updateStatusBanner(fileName, parsed.size, isSample);
       document.getElementById('brand-sub').textContent = `${parsed.size.toLocaleString()} individuals`;
-      renderCurrentView();
+      renderCurrentView({ refitMap: true });
     }
 
     function updateStatusBanner(fileName, count, isSample) {
       const banner = document.getElementById('gedcom-status-banner');
       const textEl = document.getElementById('gedcom-status-text');
       const actionsEl = document.getElementById('gedcom-status-actions');
+      const spinnerEl = document.getElementById('init-spinner');
+      const dotEl = document.getElementById('status-dot');
+
+      if (spinnerEl) spinnerEl.style.display = 'none';
+      if (dotEl) dotEl.style.display = 'inline-block';
 
       if (isSample) {
         banner.classList.add('is-warning');
         textEl.innerHTML = `Showing built-in sample data (${count} people). Import your <strong>.ged</strong> file to explore your full family tree.`;
-        actionsEl.innerHTML = `<label for="ged-file-input" class="btn btn-primary" id="banner-import-btn" role="button" tabindex="0">Import .ged File</label>`;
+        actionsEl.innerHTML = `<button type="button" class="btn btn-primary" id="banner-import-btn">Import .ged File</button>`;
+        const btn = document.getElementById('banner-import-btn');
+        if (btn) btn.addEventListener('click', () => document.getElementById('ged-file-input').click());
       } else {
         banner.classList.remove('is-warning');
         textEl.innerHTML = `<strong>Loaded:</strong> ${escapeHtml(fileName)} (${count.toLocaleString()} individuals)`;
-        actionsEl.innerHTML = `<label for="ged-file-input" class="btn" id="banner-change-btn" role="button" tabindex="0">Change File</label>`;
+        actionsEl.innerHTML = `<button type="button" class="btn" id="banner-change-btn">Change File</button>`;
+        const btn = document.getElementById('banner-change-btn');
+        if (btn) btn.addEventListener('click', () => document.getElementById('ged-file-input').click());
       }
     }
 
@@ -1796,13 +1889,13 @@
       document.querySelectorAll('.view-panel').forEach(panel => {
         panel.classList.toggle('active', panel.id === `view-${viewName}`);
       });
-      renderCurrentView();
+      renderCurrentView({ refitMap: viewName === 'map' });
     }
 
-    function renderCurrentView() {
+    function renderCurrentView({ refitMap = false } = {}) {
       if (currentView === 'tree') renderPedigreeTree({ preservePanZoom: true });
       else if (currentView === 'fan') renderFanChart();
-      else if (currentView === 'map') renderMapView();
+      else if (currentView === 'map') renderMapView({ refit: refitMap });
       else if (currentView === 'index') renderPeopleIndex();
       else if (currentView === 'details') renderDetailsView(selectedId);
     }
@@ -2107,7 +2200,7 @@
     }
 
     /*************************************************************************
-     * 7. MAP VIEW (Leaflet + Numbered Circles + Multi-Year & Type Filters)
+     * 7. MAP VIEW (Leaflet + Dual-Handle Year Slider + Zoom-Responsive Dots)
      *************************************************************************/
     const KNOWN_PLACES = {
       'montemesola': [40.5622, 17.3358],
@@ -2144,6 +2237,8 @@
       'sandnes': [58.8524, 5.7352],
       'stavanger': [58.9699, 5.7331],
       'rogaland': [58.9700, 5.7300],
+      'lund, rogaland, norway': [58.5197, 6.4614],
+      'lund, rogaland': [58.5197, 6.4614],
       'bergen': [60.3913, 5.3221],
       'oslo': [59.9139, 10.7522],
       'trondheim': [63.4305, 10.3951],
@@ -2164,18 +2259,315 @@
       MARR: 'Marriage'
     };
 
+    /*************************************************************************
+     * PLACE NAME NORMALIZATION & HISTORICAL ALIASES
+     *************************************************************************/
+    const PLACE_ALIASES = {
+      // Norway — historical cities, counties (amt), and spelling variants
+      'christiania': 'Oslo',
+      'kristiania': 'Oslo',
+      'oslo': 'Oslo',
+      'trondhjem': 'Trondheim',
+      'nidaros': 'Trondheim',
+      'trondheim': 'Trondheim',
+      'fredrikshald': 'Halden',
+      'frederikshald': 'Halden',
+      'halden': 'Halden',
+      'smaalenene': 'Østfold',
+      'smaalenene amt': 'Østfold',
+      'smalenene': 'Østfold',
+      'ostfold': 'Østfold',
+      'bratsberg': 'Telemark',
+      'bratsberg amt': 'Telemark',
+      'telemark': 'Telemark',
+      'stavanger amt': 'Rogaland',
+      'rogaland': 'Rogaland',
+      'sandnes': 'Sandnes',
+      'stavanger': 'Stavanger',
+      'hoyland': 'Høyland',
+      'høyland': 'Høyland',
+      'bergen': 'Bergen',
+      'bergenhus': 'Vestland',
+      'nordre bergenhus': 'Vestland',
+      'sondre bergenhus': 'Vestland',
+      'jarlsberg og larvik': 'Vestfold',
+      'buskerud amt': 'Buskerud',
+      'akerhus': 'Akershus',
+      'norge': 'Norway',
+      'norway': 'Norway',
+      'kongeriget norge': 'Norway',
+
+      // Italy — historical, Latin, English, and regional variants
+      'neapolis': 'Napoli',
+      'naples': 'Napoli',
+      'napoli': 'Napoli',
+      'rome': 'Roma',
+      'roma': 'Roma',
+      'milan': 'Milano',
+      'milano': 'Milano',
+      'turin': 'Torino',
+      'torino': 'Torino',
+      'florence': 'Firenze',
+      'firenze': 'Firenze',
+      'apulia': 'Puglia',
+      'puglia': 'Puglia',
+      'tarentum': 'Taranto',
+      'taranto': 'Taranto',
+      'montemesola': 'Montemesola',
+      'potenza picena': 'Potenza Picena',
+      'macerata': 'Macerata',
+      'marche': 'Marche',
+      'bari': 'Bari',
+      'brindisi': 'Brindisi',
+      'lecce': 'Lecce',
+      'palermo': 'Palermo',
+      'grottaglie': 'Grottaglie',
+      'martina franca': 'Martina Franca',
+      'alberobello': 'Alberobello',
+      'polignano a mare': 'Polignano a Mare',
+      'italia': 'Italy',
+      'italy': 'Italy',
+      'regno ditalia': 'Italy',
+
+      // Colombia — colonial, accented, and variant spellings
+      'santafe de bogota': 'Bogotá',
+      'santa fe de bogota': 'Bogotá',
+      'santafe': 'Bogotá',
+      'bogota': 'Bogotá',
+      'bogota d.c.': 'Bogotá',
+      'bogota dc': 'Bogotá',
+      'medellin': 'Medellín',
+      'aguadas': 'Aguadas',
+      'manizales': 'Manizales',
+      'caldas': 'Caldas',
+      'cartagena': 'Cartagena',
+      'cartagena de indias': 'Cartagena',
+      'cali': 'Cali',
+      'colombia': 'Colombia',
+
+      // Netherlands — historical and regional variants
+      'holland': 'Netherlands',
+      'nederland': 'Netherlands',
+      'the netherlands': 'Netherlands',
+      'netherlands': 'Netherlands',
+      'amsterdam': 'Amsterdam',
+      'utrecht': 'Utrecht',
+      'rotterdam': 'Rotterdam'
+    };
+
+    function stripDiacritics(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function normalizePlaceName(rawPlace) {
+      const original = String(rawPlace || '').trim();
+      if (!original) {
+        return { original: '', canonical: '', key: '', parts: [] };
+      }
+
+      const rawParts = original
+        .split(',')
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      const canonicalParts = [];
+      for (const rawPart of rawParts) {
+        // Strip historical/administrative qualifiers and diacritics for alias lookup
+        let cleaned = stripDiacritics(rawPart)
+          .toLowerCase()
+          .replace(/\b(comune\s+di|provincia\s+di|municipio\s+de|departamento\s+de)\b/g, ' ')
+          .replace(/\b(pr\.?|prov\.?|di|amts|amt|herred|sogn|parish|county|commune)\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!cleaned) continue;
+
+        if (PLACE_ALIASES[cleaned]) {
+          canonicalParts.push(PLACE_ALIASES[cleaned]);
+        } else {
+          const rawLower = stripDiacritics(rawPart).toLowerCase().replace(/\s+/g, ' ').trim();
+          if (PLACE_ALIASES[rawLower]) {
+            canonicalParts.push(PLACE_ALIASES[rawLower]);
+          } else {
+            const trimmedClean = rawPart
+              .replace(/^(comune\s+di|provincia\s+di|municipio\s+de|departamento\s+de)\s+/i, '')
+              .replace(/^(pr\.?|prov\.?|di)\s+/i, '')
+              .replace(/\s+(amts|amt|herred|sogn|parish|county|commune)$/i, '')
+              .trim();
+            canonicalParts.push(trimmedClean || rawPart);
+          }
+        }
+      }
+
+      const dedupedParts = [];
+      for (const pt of canonicalParts) {
+        const prev = dedupedParts[dedupedParts.length - 1];
+        if (!prev || stripDiacritics(prev).toLowerCase() !== stripDiacritics(pt).toLowerCase()) {
+          dedupedParts.push(pt);
+        }
+      }
+
+      const canonical = dedupedParts.join(', ') || original;
+      const key = stripDiacritics(canonical).toLowerCase();
+      return { original, canonical, key, parts: dedupedParts };
+    }
+
+    /*************************************************************************
+     * KARTVERKET STEDSNAVN GEOCODING (ws.geonorge.no/stedsnavn/v1/navn)
+     *************************************************************************/
+    const GEO_CACHE_KEY = 'chirico_kartverket_geo_cache_v1';
+    const geoCache = (() => {
+      try {
+        return new Map(Object.entries(JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}')));
+      } catch (_) {
+        return new Map();
+      }
+    })();
+    const geoInFlight = new Set();
+
+    function saveGeoCache() {
+      try {
+        localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(Object.fromEntries(geoCache.entries())));
+      } catch (_) {}
+    }
+
+    function isNorwegianPlace(placeStr) {
+      const lower = stripDiacritics(String(placeStr || '')).toLowerCase();
+      return lower.includes('norway') || lower.includes('norge');
+    }
+
     function resolvePlaceCoords(placeStr) {
       if (!placeStr) return null;
-      const lower = placeStr.toLowerCase().trim();
+      const norm = normalizePlaceName(placeStr);
+      const raw = norm.canonical || String(placeStr).trim();
+      const lower = norm.key;
+
+      // 1. Check cached Kartverket / exact result first
+      if (geoCache.has(lower)) {
+        const cached = geoCache.get(lower);
+        return cached ? [cached.lat, cached.lon] : null;
+      }
+      const origLower = String(placeStr).toLowerCase().trim();
+      if (geoCache.has(origLower)) {
+        const cached = geoCache.get(origLower);
+        return cached ? [cached.lat, cached.lon] : null;
+      }
+
+      // 2. Exact match in KNOWN_PLACES only (never collapse specific Norwegian places)
       if (KNOWN_PLACES[lower]) return KNOWN_PLACES[lower];
-      const parts = lower.split(',').map(s => s.trim()).filter(Boolean);
+      if (KNOWN_PLACES[raw.toLowerCase()]) return KNOWN_PLACES[raw.toLowerCase()];
+
+      const parts = norm.parts.map(s => stripDiacritics(s).toLowerCase()).filter(Boolean);
+      const mostSpecific = parts[0];
+      if (mostSpecific && KNOWN_PLACES[mostSpecific] && parts.length === 1) {
+        return KNOWN_PLACES[mostSpecific];
+      }
+
+      // 3. For unresolved Norwegian places, queue a Kartverket Stedsnavn lookup
+      if (isNorwegianPlace(raw) && !geoInFlight.has(lower)) {
+        queueKartverketLookup(raw, lower);
+        return null;
+      }
+
+      // 4. For non-Norwegian places, keep token matching fallback
       for (const part of parts) {
         if (KNOWN_PLACES[part]) return KNOWN_PLACES[part];
       }
       for (const [key, coords] of Object.entries(KNOWN_PLACES)) {
-        if (lower.includes(key)) return coords;
+        const keyNorm = stripDiacritics(key).toLowerCase();
+        if (lower.includes(keyNorm)) return coords;
       }
       return null;
+    }
+
+    async function queueKartverketLookup(placeStr, cacheKeyOverride = null) {
+      const lower = cacheKeyOverride || normalizePlaceName(placeStr).key || placeStr.toLowerCase().trim();
+      if (geoCache.has(lower) || geoInFlight.has(lower)) return;
+      geoInFlight.add(lower);
+
+      const parts = placeStr.split(',').map(s => s.trim()).filter(Boolean);
+      const queryName = parts[0] || placeStr;
+      const contextTokens = parts.slice(1)
+        .map(t => stripDiacritics(t).toLowerCase())
+        .filter(t => t && t !== 'norway' && t !== 'norge');
+
+      const KNOWN_COUNTIES = new Set([
+        'rogaland', 'vestland', 'agder', 'telemark', 'vestfold', 'buskerud',
+        'akershus', 'oslo', 'ostfold', 'innlandet', 'more og romsdal',
+        'trondelag', 'nordland', 'troms', 'finnmark'
+      ]);
+      const expectedCounty = contextTokens.find(t => KNOWN_COUNTIES.has(t)) || null;
+
+      try {
+        const url = `https://ws.geonorge.no/stedsnavn/v1/navn?sok=${encodeURIComponent(queryName)}&utkoordsys=4258&treffPerSide=50&side=1`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Kartverket HTTP ${res.status}`);
+        const data = await res.json();
+        let hits = Array.isArray(data.navn) ? data.navn : [];
+
+        if (!hits.length) {
+          geoCache.set(lower, null);
+          saveGeoCache();
+          return;
+        }
+
+        // Strict county guard: never fall back to a hit outside the expected Norwegian county
+        if (expectedCounty) {
+          const countyHits = hits.filter(hit =>
+            (hit.fylker || []).some(f =>
+              stripDiacritics(f.fylkesnavn || '').toLowerCase().includes(expectedCounty)
+            )
+          );
+          if (countyHits.length === 0) {
+            console.warn(`Kartverket: no "${queryName}" found inside ${expectedCounty} for "${placeStr}"`);
+            geoCache.set(lower, null);
+            saveGeoCache();
+            return;
+          }
+          hits = countyHits;
+        }
+
+        let bestHit = hits[0];
+        let bestScore = -1;
+
+        for (const hit of hits) {
+          let score = 0;
+          const kommuner = (hit.kommuner || []).map(k => stripDiacritics(k.kommunenavn || '').toLowerCase());
+          const fylker = (hit.fylker || []).map(f => stripDiacritics(f.fylkesnavn || '').toLowerCase());
+          const skrivemater = (hit.stedsnavn || []).map(s => stripDiacritics(s.skrivemåte || '').toLowerCase());
+          const objType = (hit.navneobjekttype || '').toLowerCase();
+
+          if (skrivemater.includes(stripDiacritics(queryName).toLowerCase())) score += 10;
+          if (['kommune', 'by', 'tettsted', 'bydel', 'kirke', 'gard'].includes(objType)) score += 6;
+
+          for (const ctx of contextTokens) {
+            if (kommuner.some(k => k === ctx || k.includes(ctx))) score += 20;
+            if (fylker.some(f => f === ctx || f.includes(ctx))) score += 15;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            bestHit = hit;
+          }
+        }
+
+        const pt = bestHit?.representasjonspunkt;
+        if (pt && typeof pt.nord === 'number' && typeof pt.øst === 'number') {
+          geoCache.set(lower, { lat: pt.nord, lon: pt.øst, source: 'kartverket' });
+          saveGeoCache();
+          if (currentView === 'map') {
+            renderMapView({ refit: false });
+          }
+        } else {
+          geoCache.set(lower, null);
+          saveGeoCache();
+        }
+      } catch (err) {
+        console.warn('Kartverket lookup failed for:', placeStr, err);
+      } finally {
+        geoInFlight.delete(lower);
+      }
     }
 
     function buildMapEventsIndex() {
@@ -2229,34 +2621,50 @@
       mapEvents = events;
     }
 
-    function renderMapYearChips() {
-      const container = document.getElementById('map-year-chips');
+    function syncMapYearSliderUI() {
+      const minEl = document.getElementById('map-year-min-slider');
+      const maxEl = document.getElementById('map-year-max-slider');
+      const fillEl = document.getElementById('map-year-fill');
+      const labelEl = document.getElementById('map-year-range-label');
       const allBtn = document.getElementById('map-years-all-btn');
-      if (!container) return;
+      if (!minEl || !maxEl || !fillEl || !labelEl) return;
 
-      const uniqueYears = Array.from(
-        new Set(mapEvents.map(e => e.year).filter(y => y !== null))
-      ).sort((a, b) => a - b);
+      minEl.value = String(mapYearMin);
+      maxEl.value = String(mapYearMax);
 
-      if (allBtn) {
-        allBtn.classList.toggle('active', mapSelectedYears.size === 0);
-      }
+      const span = MAP_YEAR_MAX_BOUND - MAP_YEAR_MIN_BOUND;
+      const pctStart = ((mapYearMin - MAP_YEAR_MIN_BOUND) / span) * 100;
+      const pctEnd = ((mapYearMax - MAP_YEAR_MIN_BOUND) / span) * 100;
+      fillEl.style.left = `${Math.max(0, Math.min(100, pctStart))}%`;
+      fillEl.style.width = `${Math.max(0, Math.min(100, pctEnd - pctStart))}%`;
 
-      container.innerHTML = uniqueYears.map(yr => `
-        <button type="button" class="filter-chip gold-active${mapSelectedYears.has(yr) ? ' active' : ''}" data-year="${yr}">
-          ${yr}
-        </button>
-      `).join('');
+      const maxText = mapYearMax >= MAP_YEAR_MAX_BOUND ? 'Now' : String(mapYearMax);
+      labelEl.textContent = mapShowAllYears ? '1000 – Now' : `${mapYearMin} – ${maxText}`;
+      if (allBtn) allBtn.classList.toggle('active', mapShowAllYears);
+    }
 
-      container.querySelectorAll('[data-year]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const yr = parseInt(btn.dataset.year, 10);
-          if (mapSelectedYears.has(yr)) mapSelectedYears.delete(yr);
-          else mapSelectedYears.add(yr);
-          renderMapYearChips();
-          renderMapView();
-        });
+    const KARTVERKET_PRIMARY_URL =
+      'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png';
+    const KARTVERKET_FALLBACK_URL =
+      'https://cache.kartverket.no/v1/wmts/1.0.0/toporaster/default/webmercator/{z}/{y}/{x}.png';
+
+    function createKartverketLayerWithFallback() {
+      const layer = L.tileLayer(KARTVERKET_PRIMARY_URL, {
+        maxZoom: 18,
+        bounds: [[57.5, 4.0], [71.5, 31.5]],
+        attribution: '&copy; Kartverket'
       });
+
+      let switchedToFallback = false;
+      layer.on('tileerror', () => {
+        if (!switchedToFallback) {
+          switchedToFallback = true;
+          console.warn('Kartverket primary tile endpoint failed; switching to fallback URL.');
+          layer.setUrl(KARTVERKET_FALLBACK_URL);
+        }
+      });
+
+      return layer;
     }
 
     function ensureLeafletMap() {
@@ -2272,36 +2680,121 @@
 
       if (!leafletMap) {
         leafletMap = L.map(mapEl, { zoomControl: true, scrollWheelZoom: true }).setView([38, -20], 3);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+        // 1. Base Layers (Global)
+        const esriTopoLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
+          }
+        );
+
+        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 18,
           attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(leafletMap);
+        });
+
+        const openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap'
+        });
+
+        const esriSatelliteLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
+          }
+        );
+
+        // 2. Official National Overlays (No API key required)
+        const kartverketNorway = createKartverketLayerWithFallback();
+
+        const pdokNetherlands = L.tileLayer(
+          'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
+          {
+            maxZoom: 19,
+            bounds: [[50.7, 3.3], [53.6, 7.3]],
+            attribution: '&copy; PDOK / Kadaster'
+          }
+        );
+
+        // Default base layer + marker layer group
+        esriTopoLayer.addTo(leafletMap);
         leafletMarkersLayer = L.layerGroup().addTo(leafletMap);
+
+        const baseLayers = {
+          'Esri Topo (Global)': esriTopoLayer,
+          'OpenStreetMap': osmLayer,
+          'OpenTopoMap (Italy / Terrain)': openTopoLayer,
+          'Satellite (Esri Imagery)': esriSatelliteLayer
+        };
+
+        const overlays = {
+          'Kartverket Topo (Norway)': kartverketNorway,
+          'PDOK BRT (Netherlands)': pdokNetherlands
+        };
+
+        L.control.layers(baseLayers, overlays, { position: 'topright', collapsed: true }).addTo(leafletMap);
+
+        leafletMap.on('zoomend', () => {
+          if (currentView === 'map') renderMapView({ refit: false });
+        });
       }
 
       setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 80);
       return leafletMap;
     }
 
-    function renderMapView() {
+    function getMarkerVisualsForZoom(count, zoom) {
+      const logBoost = Math.log2(count + 1);
+      if (zoom <= 3) {
+        const size = Math.min(20, Math.max(14, 13 + Math.round(logBoost * 1.8)));
+        return { size, fontSize: 0, borderWidth: 1.5 };
+      }
+      if (zoom <= 5) {
+        const size = Math.min(26, Math.max(18, 16 + Math.round(logBoost * 2.5)));
+        return { size, fontSize: 9, borderWidth: 2 };
+      }
+      if (zoom <= 8) {
+        const size = Math.min(36, Math.max(22, 20 + Math.round(logBoost * 4.5)));
+        return { size, fontSize: 10, borderWidth: 2 };
+      }
+      const size = Math.min(48, Math.max(28, 24 + Math.round(logBoost * 7)));
+      return { size, fontSize: size >= 38 ? 13 : 11, borderWidth: 2.5 };
+    }
+
+    function renderMapView({ refit = false } = {}) {
       const filtered = mapEvents.filter(ev => {
         const typeMatch = mapSelectedEventTypes.has('ALL') || mapSelectedEventTypes.has(ev.type);
-        const yearMatch = mapSelectedYears.size === 0 || (ev.year !== null && mapSelectedYears.has(ev.year));
+        const yearMatch = mapShowAllYears || (ev.year !== null && ev.year >= mapYearMin && ev.year <= mapYearMax);
         return typeMatch && yearMatch;
       });
 
       const byPlace = new Map();
       for (const ev of filtered) {
-        if (!byPlace.has(ev.place)) byPlace.set(ev.place, []);
-        byPlace.get(ev.place).push(ev);
+        const norm = normalizePlaceName(ev.place);
+        const groupKey = norm.key || ev.place.toLowerCase();
+        if (!byPlace.has(groupKey)) {
+          byPlace.set(groupKey, {
+            canonical: norm.canonical || ev.place,
+            events: []
+          });
+        }
+        byPlace.get(groupKey).events.push({
+          ...ev,
+          originalPlace: ev.place,
+          canonicalPlace: norm.canonical || ev.place
+        });
       }
 
       const typeLabel = mapSelectedEventTypes.has('ALL')
         ? 'all event types'
         : Array.from(mapSelectedEventTypes).map(t => EVENT_TYPE_LABELS[t] || t).join(', ');
-      const yearLabel = mapSelectedYears.size === 0
-        ? 'all years'
-        : Array.from(mapSelectedYears).sort((a, b) => a - b).join(', ');
+      const yearLabel = mapShowAllYears
+        ? '1000 – Now'
+        : `${mapYearMin} – ${mapYearMax >= MAP_YEAR_MAX_BOUND ? 'Now' : mapYearMax}`;
 
       document.getElementById('map-summary-text').textContent = `Showing ${typeLabel} · ${yearLabel}`;
       document.getElementById('map-events-badge').textContent = `${filtered.length.toLocaleString()} event${filtered.length === 1 ? '' : 's'}`;
@@ -2309,19 +2802,22 @@
 
       const map = ensureLeafletMap();
       if (map && leafletMarkersLayer) {
+        const currentZoom = map.getZoom();
         leafletMarkersLayer.clearLayers();
         const bounds = [];
 
-        for (const [place, events] of byPlace.entries()) {
+        for (const [, group] of byPlace.entries()) {
+          const place = group.canonical;
+          const events = group.events;
           const coords = resolvePlaceCoords(place);
           if (!coords) continue;
           bounds.push(coords);
 
           const count = events.length;
-          const size = Math.min(48, Math.max(28, 24 + Math.round(Math.log2(count + 1) * 7)));
+          const { size, fontSize, borderWidth } = getMarkerVisualsForZoom(count, currentZoom);
           const icon = L.divIcon({
             className: 'archival-marker-wrap',
-            html: `<div class="archival-marker-circle" style="width:${size}px;height:${size}px;font-size:${size >= 38 ? 13 : 11}px;">${count}</div>`,
+            html: `<div class="archival-marker-circle" style="width:${size}px;height:${size}px;font-size:${fontSize}px;border-width:${borderWidth}px;">${fontSize > 0 ? count : ''}</div>`,
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2]
           });
@@ -2330,7 +2826,9 @@
             <div>
               <h4 class="map-popup-title">${escapeHtml(place)} (${count})</h4>
               <div class="map-popup-list">
-                ${events.slice(0, 30).map(ev => `
+                ${events.slice(0, 30).map(ev => {
+                  const differs = ev.originalPlace && ev.originalPlace.trim().toLowerCase() !== place.trim().toLowerCase();
+                  return `
                   <div class="map-popup-item">
                     <button type="button" class="map-popup-link" data-person-id="${escapeHtml(ev.personId)}">${escapeHtml(ev.personName)}</button>
                     <span style="font-size:0.74rem;color:#5c564e;">
@@ -2338,8 +2836,10 @@
                       ${ev.year ? ` · ${ev.year}` : ''}
                       ${ev.type === 'OCCU' || ev.type === 'MARR' ? ` · ${escapeHtml(ev.detail)}` : ''}
                     </span>
+                    ${differs ? `<span style="font-size:0.7rem;color:#5c564e;font-style:italic;">Recorded as: ${escapeHtml(ev.originalPlace)}</span>` : ''}
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
                 ${events.length > 30 ? `<div style="font-size:0.72rem;color:#5c564e;padding-top:2px;">+${events.length - 30} more events</div>` : ''}
               </div>
             </div>
@@ -2359,10 +2859,12 @@
           marker.addTo(leafletMarkersLayer);
         }
 
-        if (bounds.length === 1) {
-          map.setView(bounds[0], 8);
-        } else if (bounds.length > 1) {
-          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
+        if (refit) {
+          if (bounds.length === 1) {
+            map.setView(bounds[0], 8);
+          } else if (bounds.length > 1) {
+            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
+          }
         }
       }
 
@@ -2372,19 +2874,27 @@
         return;
       }
 
-      grid.innerHTML = Array.from(byPlace.entries())
-        .sort((a, b) => b[1].length - a[1].length)
-        .map(([place, events]) => `
+      grid.innerHTML = Array.from(byPlace.values())
+        .sort((a, b) => b.events.length - a.events.length)
+        .map(group => {
+          const place = group.canonical;
+          const events = group.events;
+          return `
           <div class="place-card">
             <h4>${escapeHtml(place)} <span class="badge">${events.length}</span></h4>
-            ${events.slice(0, 8).map(ev => `
+            ${events.slice(0, 8).map(ev => {
+              const differs = ev.originalPlace && ev.originalPlace.trim().toLowerCase() !== place.trim().toLowerCase();
+              return `
               <button type="button" class="place-event-btn" data-id="${escapeHtml(ev.personId)}">
                 <strong>${escapeHtml(ev.personName)}</strong> — ${escapeHtml(EVENT_TYPE_LABELS[ev.type] || ev.type)}${ev.year ? ` (${ev.year})` : ''}
+                ${differs ? `<div style="font-size:0.7rem;color:var(--muted);font-style:italic;margin-top:1px;">Recorded as: ${escapeHtml(ev.originalPlace)}</div>` : ''}
               </button>
-            `).join('')}
+            `;
+            }).join('')}
             ${events.length > 8 ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">+${events.length - 8} more</div>` : ''}
           </div>
-        `).join('');
+        `;
+        }).join('');
 
       grid.querySelectorAll('.place-event-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2477,7 +2987,6 @@
       });
 
       const allNotes = (p.notes || []).map(n => String(n || '').trim()).filter(Boolean);
-
       const cached = geminiCache.get(p.id);
 
       container.innerHTML = `
@@ -2688,7 +3197,7 @@ Ancestor:
 
         const data = await response.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.map(pt => pt.text || '').join('\n') || '';
-        const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        const fenced = rawText.match(/\`\`\`(?:json)?\s*([\s\S]*?)\`\`\`/i);
         const startIdx = rawText.indexOf('{');
         const endIdx = rawText.lastIndexOf('}');
         const jsonString = fenced
@@ -2714,30 +3223,39 @@ Ancestor:
      *************************************************************************/
     function initApp() {
       const fileInput = document.getElementById('ged-file-input');
+      const importBtn = document.getElementById('import-ged-btn');
 
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            parseAndLoadGedcom(reader.result, file.name, false);
-          } catch (err) {
+      if (importBtn && fileInput) {
+        importBtn.addEventListener('click', () => fileInput.click());
+      }
+
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              parseAndLoadGedcom(reader.result, file.name, false);
+            } catch (err) {
+              const banner = document.getElementById('gedcom-status-banner');
+              if (banner) banner.classList.add('is-warning');
+              const textEl = document.getElementById('gedcom-status-text');
+              if (textEl) textEl.innerHTML = `<strong style="color:var(--danger);">Import error:</strong> ${escapeHtml(err.message)}`;
+            } finally {
+              fileInput.value = '';
+            }
+          };
+          reader.onerror = () => {
             const banner = document.getElementById('gedcom-status-banner');
-            banner.classList.add('is-warning');
-            document.getElementById('gedcom-status-text').innerHTML = `<strong style="color:var(--danger);">Import error:</strong> ${escapeHtml(err.message)}`;
-          } finally {
-            e.target.value = '';
-          }
-        };
-        reader.onerror = () => {
-          const banner = document.getElementById('gedcom-status-banner');
-          banner.classList.add('is-warning');
-          document.getElementById('gedcom-status-text').innerHTML = `<strong style="color:var(--danger);">Import error:</strong> Could not read the selected file.`;
-          e.target.value = '';
-        };
-        reader.readAsText(file, 'UTF-8');
-      });
+            if (banner) banner.classList.add('is-warning');
+            const textEl = document.getElementById('gedcom-status-text');
+            if (textEl) textEl.innerHTML = `<strong style="color:var(--danger);">Import error:</strong> Could not read the selected file.`;
+            fileInput.value = '';
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+      }
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchView(btn.dataset.view));
@@ -2790,19 +3308,31 @@ Ancestor:
           document.querySelectorAll('#map-event-filters [data-event-type]').forEach(b => {
             b.classList.toggle('active', mapSelectedEventTypes.has(b.dataset.eventType));
           });
-          renderMapView();
+          renderMapView({ refit: true });
         });
       });
 
+      const minSlider = document.getElementById('map-year-min-slider');
+      const maxSlider = document.getElementById('map-year-max-slider');
+      const syncYearSliders = () => {
+        let start = parseInt(minSlider.value, 10);
+        let end = parseInt(maxSlider.value, 10);
+        if (start > end) [start, end] = [end, start];
+        mapYearMin = start;
+        mapYearMax = end;
+        mapShowAllYears = (mapYearMin === MAP_YEAR_MIN_BOUND && mapYearMax === MAP_YEAR_MAX_BOUND);
+        syncMapYearSliderUI();
+        renderMapView({ refit: true });
+      };
+      if (minSlider) minSlider.addEventListener('input', syncYearSliders);
+      if (maxSlider) maxSlider.addEventListener('input', syncYearSliders);
+
       document.getElementById('map-years-all-btn').addEventListener('click', () => {
-        mapSelectedYears.clear();
-        renderMapYearChips();
-        renderMapView();
-      });
-      document.getElementById('map-years-clear-btn').addEventListener('click', () => {
-        mapSelectedYears.clear();
-        renderMapYearChips();
-        renderMapView();
+        mapYearMin = MAP_YEAR_MIN_BOUND;
+        mapYearMax = MAP_YEAR_MAX_BOUND;
+        mapShowAllYears = true;
+        syncMapYearSliderUI();
+        renderMapView({ refit: true });
       });
 
       document.getElementById('index-search').addEventListener('input', renderPeopleIndex);
@@ -2810,10 +3340,28 @@ Ancestor:
       parseAndLoadGedcom(SAMPLE_GEDCOM, 'Sample Data', true);
     }
 
+    function safeInitApp() {
+      const spinnerEl = document.getElementById('init-spinner');
+      const dotEl = document.getElementById('status-dot');
+      const bannerEl = document.getElementById('gedcom-status-banner');
+      const textEl = document.getElementById('gedcom-status-text');
+      try {
+        initApp();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        if (spinnerEl) spinnerEl.style.display = 'none';
+        if (dotEl) dotEl.style.display = 'inline-block';
+        if (bannerEl) bannerEl.classList.add('is-warning');
+        if (textEl) {
+          textEl.innerHTML = `<strong style="color:var(--danger);">Initialization error:</strong> ${escapeHtml(err.message || String(err))}`;
+        }
+      }
+    }
+
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
+      document.addEventListener('DOMContentLoaded', safeInitApp);
     } else {
-      initApp();
+      safeInitApp();
     }
   </script>
 </body>
